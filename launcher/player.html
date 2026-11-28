@@ -150,10 +150,35 @@ function reportYtLevels(){
 /* ---------- Twitch ---------- */
 let twPlayer = null, twReady = false;
 let twQuality = params.get('quality') || 'auto';
+let twSoundWanted = false;  /* 親からの play 命令（＝利用者の再生操作）が来たら音を出す意図 */
+let twUnmuteTried = false;  /* 音出しの試行は1回の再生につき1回だけ */
+let twUserPaused = false;   /* 利用者の一時停止と、音出し失敗による停止の切り分け */
+let twUnmuteWatchdog = null;
 function applyTwQuality(){
   if (twPlayer && twQuality && twQuality !== 'auto' && typeof twPlayer.setQuality === 'function'){
     try{ twPlayer.setQuality(twQuality); }catch(e){}
   }
+}
+/* 再生の始め方（2026-11-29 の修正）:
+   アプリ内（WKWebView）では、音つきの再生をプログラムから始めると
+   プレロール広告の合間（"Preparing your stream..."）で進まなくなることがある
+   （2026-11-25 の実機申告。デスクトップでは広告が進み、埋め込み側も
+   プログラム経由の play では自動でミュート開始になっていた）。
+   そのため最初はミュートで確実に再生を始め、再生が始まったら音出しを
+   1回だけ試す。音出しがポリシーで拒否されて再生が止まった場合は、
+   止まったままにせずミュートに戻して再生を続ける。 */
+function twTryUnmute(){
+  if (!twPlayer || !twSoundWanted || twUnmuteTried) return;
+  twUnmuteTried = true;
+  try{ twPlayer.setMuted(false); }catch(e){ return; }
+  clearTimeout(twUnmuteWatchdog);
+  twUnmuteWatchdog = setTimeout(() => {
+    if (twPlayer && !twUserPaused){
+      try{
+        if (twPlayer.isPaused()){ twPlayer.setMuted(true); twPlayer.play(); }
+      }catch(e){}
+    }
+  }, 1600);
 }
 function initTwitch(){
   const wantTw = isDemo || params.get('type') === 'twitch';
@@ -187,7 +212,7 @@ function initTwitch(){
   const holder = document.createElement('div');
   holder.id = 'twHolder';
   slot.appendChild(holder);
-  const opts = { width: '100%', height: '100%', parent: [HOST, 'localhost'], autoplay: false, muted: false, layout: 'video' };
+  const opts = { width: '100%', height: '100%', parent: [HOST, 'localhost'], autoplay: false, muted: true, layout: 'video' };
   if (video) opts.video = video; else opts.channel = channel;
   try{
     twPlayer = new Twitch.Player('twHolder', opts);
@@ -199,7 +224,7 @@ function initTwitch(){
   twPlayer.addEventListener(Twitch.Player.READY, () => { twReady = true; applyTwQuality(); say('診断: READY'); post('ready', { provider:'twitch' });
     try{ const qs = twPlayer.getQualities ? twPlayer.getQualities() : []; if (qs && qs.length) post('qualityLevels', { provider:'twitch', levels: qs.map((q) => q.group) }); }catch(e){}
   });
-  twPlayer.addEventListener(Twitch.Player.PLAY, () => post('playing', { provider:'twitch' }));
+  twPlayer.addEventListener(Twitch.Player.PLAY, () => { post('playing', { provider:'twitch' }); twTryUnmute(); });
   twPlayer.addEventListener(Twitch.Player.PAUSE, () => post('paused', { provider:'twitch' }));
   twPlayer.addEventListener(Twitch.Player.ENDED, () => post('ended', { provider:'twitch' }));
   twPlayer.addEventListener(Twitch.Player.ONLINE, () => { say('診断: ONLINE'); post('online', { provider:'twitch' }); });
@@ -234,12 +259,13 @@ window.addEventListener('message', (ev) => {
       }
     }
     if (target === 'twitch' && twPlayer){
-      if (d.cmd === 'play') twPlayer.play();
-      if (d.cmd === 'pause') twPlayer.pause();
+      if (d.cmd === 'play'){ twUserPaused = false; twSoundWanted = true; twUnmuteTried = false; twPlayer.play(); }
+      if (d.cmd === 'pause'){ twUserPaused = true; twPlayer.pause(); }
       if (d.cmd === 'seekTo') twPlayer.seek(Number(d.sec || 0));
       if (d.cmd === 'getState') post('state', { provider:'twitch',
         time: twPlayer.getCurrentTime(), duration: twPlayer.getDuration(), paused: twPlayer.isPaused() });
       if (d.cmd === 'load'){
+        twUnmuteTried = false;
         if (d.channel){ try{ twPlayer.setChannel(String(d.channel)); }catch(e){} setTimeout(applyTwQuality, 1500); }
         else if (d.video){ try{ twPlayer.setVideo(String(d.video)); }catch(e){} setTimeout(applyTwQuality, 1500); }
       }
