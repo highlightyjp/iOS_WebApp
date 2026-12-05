@@ -27,7 +27,7 @@
   nav.tabs button { flex: 1; padding: 14px 4px; font-size: 14px; background: none; border: none; color: #a9c2d8; }
   nav.tabs button.sel { color: #fff; font-weight: bold; background: #1d2f45; }
   .horse { display: flex; gap: 10px; align-items: center; }
-  .horse canvas { background: #27405a; border-radius: 8px; }
+  .horse canvas { background: #27405a; border-radius: 8px; image-rendering: pixelated; }
   .bar { height: 10px; background: #0d1622; border-radius: 5px; overflow: hidden; margin: 3px 0 7px; }
   .bar i { display: block; height: 100%; background: linear-gradient(90deg, #57a773, #9fd356); }
   .ab { font-size: 13px; display: flex; justify-content: space-between; }
@@ -10452,9 +10452,9 @@ function renderHorseHD(coat) {
   const C = (role) => hexRgb(pal[role]);
   const B = C("B"), Sc = C("S"), Hc = C("H"), Dk = C("D"), M = C("M"), mm = C("m"), K = C("K"), F = C("F"), Wc = C("W");
   const mix = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t), 255];
-  const T = makeBuf(96, 88, true, 3); T.yoff = 6;
+  const T = makeBuf(96, 88, true, 1); T.yoff = 6;
   const BM = makeBuf(96, 88, false, 3); BM.yoff = 6; // 体（胴・首・頭・耳）
-  const LM = makeBuf(96, 88, false, 3); LM.yoff = 6; // 脚
+  const LM = makeBuf(96, 88, false, 1); LM.yoff = 6; // 脚
   // ---- 曲線の補間（ランドマークを滑らかにつなぐ） ----
   function catmull(pts, closed, per) {
     const P = closed ? [pts[pts.length - 1], ...pts, pts[0], pts[1]] : [pts[0], ...pts, pts[pts.length - 1]];
@@ -10479,7 +10479,7 @@ function renderHorseHD(coat) {
     [68, 14], [75, 8], [80, 4],                                  // 首の稜線→項
     [87, 5], [92, 9], [95, 13], [95, 17], [92, 20], [86, 19], [80, 15], // 頭：額→鼻→顎→喉
     [74, 22], [68, 31], [64, 38], [67, 43],                      // 首の下→胸
-    [63, 46], [52, 47], [38, 47], [27, 44], [22, 40], [16, 38], [13, 32], // 腹→尻の下
+    [63, 48.5], [52, 48], [38, 48], [27, 45.5], [22, 40], [16, 38], [13, 32], // 腹→尻の下
   ];
   if (coat.body === "longface") outline = outline.map(([x, y]) => x >= 84 ? [x + 2.5, y] : [x, y]);
   if (coat.body === "dished") outline = outline.map(([x, y]) => (x === 87 ? [88, 4.5] : x === 92 ? [91, 9.5] : [x, y]));
@@ -10493,7 +10493,7 @@ function renderHorseHD(coat) {
     bPoly(Tg, [[60.5 + ox, 76], [65 + ox, 76], [65.5 + ox, 79.2], [60 + ox, 79.2]], F, true); // ひづめ
   }
   function hindLeg(ox, col, Tg) {
-    bPoly(Tg, [[27 + ox, 29], [15 + ox, 33], [19 + ox, 46], [28 + ox, 44]], col, true);       // 腿
+    bPoly(Tg, [[27 + ox, 29], [15 + ox, 33], [19 + ox, 46], [29 + ox, 46]], col, true);       // 腿
     bPoly(Tg, [[19 + ox, 45], [16 + ox, 58], [21 + ox, 58], [24 + ox, 46]], col, true);       // 脛（飛節へ）
     bRect(Tg, 16 + ox, 58, 20 + ox, 70, col, true);                                            // 砲骨
     bPoly(Tg, [[16 + ox, 70], [20 + ox, 70], [22 + ox, 77], [18 + ox, 77]], col, true);       // 繋
@@ -10537,22 +10537,24 @@ function renderHorseHD(coat) {
     if (rawGet(BM, x, y) && eq(cur, B)) {
       const t = (y - topY[x]) / Math.max(1, botY[x] - topY[x]);
       let col = null;
-      if (t < 0.16) col = mix(B, Hc, 0.55 * (0.16 - t) / 0.16 + 0.12);
-      else if (t > 0.55) col = mix(B, Sc, Math.min(0.65, (t - 0.55) / 0.45 * 0.65));
+      if (t < 0.12) col = Hc;
+      else if (t < 0.22 && checker(x, y)) col = Hc;
+      if (t > 0.86) col = Dk;
+      else if (t > 0.66) col = Sc;
+      else if (t > 0.56 && checker(x, y)) col = Sc;
       let best = 1e9, bvy = 0;
       for (const [cx, cy, rx, ry] of masses) {
         const n = ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2;
         if (n < best) { best = n; bvy = (ly - cy) / ry; }
       }
       if (best < 1) {
-        const fade = 1 - best * best; // 塊の縁では消える
-        if (bvy < -0.25) col = mix(col || B, Hc, 0.26 * fade);
-        else if (bvy > 0.5) col = mix(col || B, Sc, 0.30 * fade);
+        if (bvy < -0.3) { if (best < 0.5) col = Hc; else if (checker(x, y)) col = col || Hc; }
+        else if (bvy > 0.55) { if (best < 0.55) col = col === Hc ? B : Sc; else if (checker(x, y) && !col) col = Sc; }
       }
-      if (col && (t <= 0.20 || t >= 0.50 || checker(x, y))) rawSet(T, x, y, col);
+      if (col) rawSet(T, x, y, col);
     } else if (rawGet(LM, x, y) && eq(cur, B)) {
       const depth = Math.max(0, Math.min(1, (ly - 54) / 24));
-      if (depth > 0 && checker(x, y)) rawSet(T, x, y, mix(B, Sc, depth * 0.38));
+      if (depth > 0.2 && ((x * 7 + y * 13) % 10) / 10 < depth) rawSet(T, x, y, Sc);
     }
   }
   // ---- 模様・白斑 ----
@@ -10575,7 +10577,7 @@ function renderHorseHD(coat) {
     }
   }
   // ---- たてがみ（稜線に沿って垂れる） ----
-  const crest = catmull([[80, 4], [75, 8], [68, 14], [60, 22]], false, 5);
+  const crest = catmull([[80, 4], [75, 8], [68, 14], [63, 19]], false, 5);
   bLine(T, crest.map(([x, y]) => [x - 1, y - 0.5]), M, coat.mane === "long" ? 4 : 3.2, true);
   crest.forEach(([x, y], i) => {
     if (i % 4 === 2 && i < crest.length - 6) bLine(T, [[x - 0.5, y], [x - 1.6, y + (coat.mane === "long" ? 6 : 3.8)]], M, 1.3, true);
@@ -10591,7 +10593,37 @@ function renderHorseHD(coat) {
   bLine(T, catmull([[58, 29], [56, 37], [57, 44]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 肩の溝
   bLine(T, catmull([[25, 31], [21, 38], [20, 45]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 腿の溝
   bLine(T, catmull([[76, 15], [71, 24], [67, 33]], false, 4), mix(B, Sc, 0.4), 0.8, false);    // 首の溝
-  // ---- 輪郭 ----
+  // ---- 仕上げ：穴と内側ノイズの掃除（構造と細部は保護） ----
+  const protect = (c) => eq(c, K) || eq(c, Wc) || eq(c, M) || eq(c, mm);
+  for (let round = 0; round < 2; round++) {
+    const snap = new Uint8ClampedArray(T.d), smask = new Uint8Array(T.m);
+    const getS = (x, y) => {
+      if (x < 0 || y < 0 || x >= W || y >= H || snap[(y * W + x) * 4 + 3] === 0) return null;
+      const i = (y * W + x) * 4;
+      return [snap[i], snap[i + 1], snap[i + 2]];
+    };
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const ns = [getS(x + 1, y), getS(x - 1, y), getS(x, y + 1), getS(x, y - 1)];
+      const cur = getS(x, y);
+      if (!cur) { // 穴：4近傍が全部塗りなら多数派で埋める
+        if (ns.every((n) => n)) {
+          const cnt = {};
+          for (const n of ns) { const k = n.join(","); cnt[k] = (cnt[k] || 0) + 1; }
+          const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0].split(",").map(Number);
+          rawSet(T, x, y, [top[0], top[1], top[2], 255]); T.m[y * W + x] = 1;
+        }
+        continue;
+      }
+      if (protect(cur)) continue;
+      if (ns.every((n) => n && !eq(n, cur))) { // 内側の孤立ドット：隣の多数派へ寄せる
+        const cnt = {};
+        for (const n of ns) { if (!protect(n)) { const k = n.join(","); cnt[k] = (cnt[k] || 0) + 1; } }
+        const es = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+        if (es.length && es[0][1] >= 2) { const top = es[0][0].split(",").map(Number); rawSet(T, x, y, [top[0], top[1], top[2], 255]); }
+      }
+    }
+  }
+  // ---- 輪郭（光側は一段、影側は濃く。2段だけ） ----
   const out = new Uint8ClampedArray(T.d);
   for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) {
     if (!T.m[y * T.w + x]) continue;
@@ -10602,7 +10634,7 @@ function renderHorseHD(coat) {
     }
     if (!edge) continue;
     if ((y > 0 && !T.m[(y - 1) * T.w + x]) || (x > 0 && !T.m[y * T.w + x - 1])) light = true;
-    const t = light ? 0.30 : 0.62;
+    const t = light ? 0.35 : 0.75;
     const i = (y * T.w + x) * 4;
     for (let c = 0; c < 3; c++) out[i + c] = Math.round(T.d[i + c] * (1 - t) + K[c] * t);
     out[i + 3] = 255;
@@ -10614,13 +10646,12 @@ function drawSpriteHD(canvas, coat, scale) {
   scale = scale || 2;
   canvas.width = 96 * scale; canvas.height = 88 * scale;
   const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(renderHorseHD(coat), 0, 0, canvas.width, canvas.height);
 }
 /* 牧場の景色（scene_bg の写し） */
 function renderScene(seed) {
-  const T = makeBuf(256, 160, false, 2);
+  const T = makeBuf(256, 160, false, 1);
   const r = rng(seed || 7);
   const mix = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t), 255];
   for (let y = 0; y < 84; y++) {
@@ -10723,7 +10754,7 @@ function render() {
   save();
 }
 function renderRanch() {
-  let html = '<div class="card" style="padding:6px"><canvas id="ranch-scene" width="512" height="320" style="width:100%;display:block;border-radius:8px"></canvas></div>' +
+  let html = '<div class="card" style="padding:6px"><canvas id="ranch-scene" width="512" height="320" style="width:100%;display:block;border-radius:8px;image-rendering:pixelated"></canvas></div>' +
     '<button class="bigbtn" id="next-week">次の週へ（第' + (S.week + 1) + "週）</button>";
   if (!S.horses.length) {
     html += '<div class="card"><h3>まだ馬がいない</h3><p class="sub">下の「生まれる」から、バーコード・QR・曲名のどれかで最初の個体を迎える。店の棚のコードでも始められる。</p></div>';
@@ -10737,8 +10768,7 @@ function renderRanch() {
   const sc = document.getElementById("ranch-scene");
   if (sc) {
     const cx = sc.getContext("2d");
-    cx.imageSmoothingEnabled = true;
-    cx.imageSmoothingQuality = "high";
+    cx.imageSmoothingEnabled = false;
     cx.drawImage(renderScene(7), 0, 0, 512, 320);
     S.horses.slice(0, 4).forEach((h, i) => {
       cx.drawImage(renderHorseHD(h.coat), (16 + i * 58) * 2, 58 * 2, 192, 176);
