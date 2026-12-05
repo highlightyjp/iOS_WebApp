@@ -10308,7 +10308,7 @@ function generateHorse(type, raw, week, ranchSalt) {
     lineageFactors: lineage.factors, dna, caps, expr, factors,
     growth: growth[1], growthId: growth[0], peakWeeks: growth[2],
     sex, aptitude, temperament, coat, weightBase, weight: weightBase,
-    bornWeek: week, ageWeeks: 0,
+    bornWeek: week, ageWeeks: 0, policy: "balance", fatigue: 0,
   };
 }
 function nameCandidates(horse) {
@@ -10320,7 +10320,23 @@ function nameCandidates(horse) {
   }
   return out;
 }
-function currentAbility(horse, key) { return Math.round(horse.caps[key] * horse.expr[key]); }
+const POLICIES = {
+  balance: { label: "バランス", focus: null, fatigue: 8 },
+  speed: { label: "スピード仕上げ", focus: ["speed", "burst"], fatigue: 15 },
+  stamina: { label: "スタミナ仕上げ", focus: ["stamina", "health"], fatigue: 15 },
+  power: { label: "パワー仕上げ", focus: ["power", "guts"], fatigue: 15 },
+  rest: { label: "休養", focus: [], fatigue: -22 },
+};
+const FACILITIES = [
+  ["feed", "餌場", 300, "餌の質が上がる。健康の発現が少しずつ伸び、週の餌代が下がる。"],
+  ["train", "訓練場", 500, "調教の効きが上がる。仕上げの伸びが段階ごとに1.15倍。"],
+  ["rest", "休養小屋", 400, "休養の回復が深くなる。段階ごとに回復+5。"],
+  ["breed", "配合所", 800, "配合の段で効く。今の段では建てるだけ。"],
+  ["view", "見晴らし台", 600, "評判と観光の段で効く。今の段では建てるだけ。"],
+];
+function condFactor(h) { const f = h.fatigue || 0; return f >= 85 ? 0.9 : f >= 70 ? 0.95 : 1; }
+function condLabel(h) { const f = h.fatigue || 0; return f >= 85 ? "限界" : f >= 70 ? "疲れ気味" : f >= 55 ? "普通" : f >= 30 ? "好調" : "絶好調"; }
+function currentAbility(horse, key) { return Math.round(horse.caps[key] * horse.expr[key] * condFactor(horse)); }
 function ageLabel(horse) { return (2 + Math.floor(horse.ageWeeks / 52)) + "歳"; }
 
 /* ================= スプライト描画（カタログ方式の写し） ================= */
@@ -10706,20 +10722,24 @@ function renderScene(seed) {
 "use strict";
 /* ================= 状態と保存 ================= */
 const SAVE_KEY = "coderanch.proto.v1";
-let S = { week: 1, funds: 3000, horses: [], nextId: 1, screen: "ranch", sel: null, genType: "barcode", preview: null };
+let S = { week: 1, funds: 3000, horses: [], nextId: 1, screen: "ranch", sel: null, genType: "barcode", preview: null,
+  facilities: { feed: 0, train: 0, rest: 0, breed: 0, view: 0 }, lastReport: null };
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     const v = localStorage.getItem(SAVE_KEY);
     if (v) { const p = JSON.parse(v); if (p && p.horses) S = Object.assign(S, p); }
   } catch (e) {}
+  if (!S.facilities) S.facilities = { feed: 0, train: 0, rest: 0, breed: 0, view: 0 };
+  for (const k of ["feed", "train", "rest", "breed", "view"]) if (S.facilities[k] == null) S.facilities[k] = 0;
+  for (const h of S.horses) { if (!h.policy) h.policy = "balance"; if (h.fatigue == null) h.fatigue = 0; }
 }
 const $main = document.getElementById("main");
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function header() {
   document.getElementById("hdr-week").textContent = "第" + S.week + "週";
   document.getElementById("hdr-funds").textContent = "資金 " + S.funds.toLocaleString() + "万円";
-  const tabs = [["ranch", "牧場"], ["gen", "生まれる"], ["settings", "設定"]];
+  const tabs = [["ranch", "牧場"], ["gen", "生まれる"], ["manage", "経営"], ["settings", "設定"]];
   document.getElementById("tabs").innerHTML = tabs.map(([k, label]) =>
     '<button data-tab="' + k + '" class="' + (S.screen === k || (k === "ranch" && S.screen === "horse") ? "sel" : "") + '">' + label + "</button>").join("");
   for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { S.screen = b.dataset.tab; render(); };
@@ -10746,20 +10766,31 @@ function render() {
   header();
   if (S.screen === "ranch") renderRanch();
   else if (S.screen === "gen") renderGen();
+  else if (S.screen === "manage") renderManage();
   else if (S.screen === "horse") renderHorse();
   else if (S.screen === "settings") renderSettings();
   save();
 }
 function renderRanch() {
-  let html = '<div class="card" style="padding:6px"><canvas id="ranch-scene" width="512" height="320" style="width:100%;display:block;border-radius:8px;image-rendering:pixelated"></canvas></div>' +
-    '<button class="bigbtn" id="next-week">次の週へ（第' + (S.week + 1) + "週）</button>";
+  let html = '<div class="card" style="padding:6px"><canvas id="ranch-scene" width="512" height="320" style="width:100%;display:block;border-radius:8px;image-rendering:pixelated"></canvas></div>';
+  const danger = S.horses.filter((h) => (h.fatigue || 0) >= 85);
+  if (danger.length) html += '<div class="warn">' + danger.map((h) => esc(h.name)).join("、") + 'の疲労が限界に近い。このまま仕上げを続けると伸びが止まる。個体の画面で方針を休養に変えるのがおすすめ。</div>';
+  html += '<button class="bigbtn" id="next-week">次の週へ（第' + (S.week + 1) + "週）</button>";
+  if (S.lastReport && S.lastReport.week === S.week) {
+    const R = S.lastReport;
+    html += '<div class="card"><h3>第' + R.week + '週の記録</h3>' + R.report.map((r) =>
+      '<p class="sub" style="margin:4px 0"><b style="color:#e8f1f8">' + esc(r.name) + '</b>：' + esc(r.policy) + '／疲労 ' + r.fatigue + '（' + (r.df >= 0 ? "+" : "") + r.df + '）' +
+      (r.gains.length ? '<br>伸びた能力：' + r.gains.join("、") : '') +
+      (r.warn ? '<br><span style="color:#e8a13a">' + esc(r.warn) + '</span>' : '') + '</p>').join("") +
+      '<p class="sub">支出：' + R.cost + '万円（餌代 ' + R.feedCost + '万円＋施設の維持 ' + R.maint + '万円）</p></div>';
+  }
   if (!S.horses.length) {
     html += '<div class="card"><h3>まだ馬がいない</h3><p class="sub">下の「生まれる」から、バーコード・QR・曲名のどれかで最初の個体を迎える。店の棚のコードでも始められる。</p></div>';
   }
   for (const h of S.horses) {
     html += '<div class="card horse" data-horse="' + h.id + '"><div class="cv"></div><div>' +
       "<b>" + esc(h.name) + "</b> <span class='sub'>" + h.sex + "・" + ageLabel(h) + "（" + h.ageWeeks + "週目）</span><br>" +
-      '<span class="sub">' + esc(h.lineage) + "／" + esc(COAT_NAMES[h.coat.palette]) + "／" + esc(h.temperament) + "<br>適性の中心 " + h.aptitude.center + "m（" + esc(h.aptitude.surface) + "）</span></div></div>";
+      '<span class="sub">' + esc(h.lineage) + "／" + esc(COAT_NAMES[h.coat.palette]) + "／" + esc(h.temperament) + "<br>適性の中心 " + h.aptitude.center + "m（" + esc(h.aptitude.surface) + "）<br>方針：" + POLICIES[h.policy || "balance"].label + "／疲労 " + (h.fatigue || 0) + "（" + condLabel(h) + "）</span></div></div>";
   }
   $main.innerHTML = html;
   const sc = document.getElementById("ranch-scene");
@@ -10779,16 +10810,62 @@ function renderRanch() {
 }
 function advanceWeek() {
   S.week++;
+  const F = S.facilities, trainMult = 1 + 0.15 * F.train;
+  const report = [];
   for (const h of S.horses) {
     h.ageWeeks++;
+    if (!h.policy) h.policy = "balance";
+    const pol = POLICIES[h.policy];
+    const before = {};
+    for (const [key] of ABILITIES) before[key] = currentAbility(h, key);
+    let df = pol.fatigue;
+    if (h.policy === "rest") df = -(22 + 5 * F.rest);
+    h.fatigue = Math.max(0, Math.min(100, (h.fatigue || 0) + df));
+    const tired = h.fatigue >= 85, weary = h.fatigue >= 70;
     const ceiling = Math.min(1, 0.55 + h.ageWeeks * (0.45 / h.peakWeeks));
     const r = rng(h32("week:" + h.id + ":" + S.week));
     for (const [key] of ABILITIES) {
-      if (h.expr[key] < ceiling) h.expr[key] = Math.min(ceiling, h.expr[key] + (ceiling - h.expr[key]) * 0.25 + r() * 0.01);
+      let e = h.expr[key];
+      if (e < ceiling) e += (ceiling - e) * (h.policy === "rest" ? 0.10 : 0.18) + r() * 0.004;
+      if (!tired) {
+        const wf = weary ? 0.5 : 1;
+        if (pol.focus && pol.focus.includes(key)) e += (1 - e) * 0.12 * trainMult * wf;
+        else if (h.policy === "balance") e += (1 - e) * 0.04 * trainMult * wf;
+        if (key === "health" && F.feed > 0) e += (1 - e) * 0.02 * F.feed * wf;
+      }
+      h.expr[key] = Math.round(Math.min(1, e) * 1000) / 1000;
     }
     h.weight = Math.max(380, Math.min(580, h.weightBase + Math.round((r() - 0.5) * 8) + Math.round((h.ageWeeks % 7) - 3)));
+    const gains = [];
+    for (const [key, label] of ABILITIES) { const d = currentAbility(h, key) - before[key]; if (d >= 3) gains.push(label + " +" + d); }
+    report.push({ name: h.name, policy: pol.label, fatigue: h.fatigue, df, gains,
+      warn: tired ? "疲労が限界。伸びが止まっている。休養を挟んだ方がいい。" : weary ? "疲れが見える。仕上げの効きが落ちている。" : null });
   }
+  const feedCost = Math.round(Math.max(1.5, 3 - 0.3 * F.feed) * S.horses.length * 10) / 10;
+  const maint = (F.feed + F.train + F.rest + F.breed + F.view) * 2;
+  const cost = Math.round((feedCost + maint) * 10) / 10;
+  S.funds = Math.round((S.funds - cost) * 10) / 10;
+  S.lastReport = { week: S.week, report, cost, feedCost, maint };
   render();
+}
+function renderManage() {
+  const F = S.facilities;
+  let html = '<div class="card"><h3>施設</h3><p class="sub">建てた施設は毎週の育成に効く。維持費は段階の合計×2万円／週。</p>';
+  for (const [key, name, base, desc] of FACILITIES) {
+    const lv = F[key];
+    const price = lv >= 3 ? null : Math.round(base * Math.pow(1.8, lv));
+    html += '<div class="ab"><span>' + name + '（段階 ' + lv + '）</span><span>' +
+      (price === null ? '最大' : '<button class="btn" data-fac="' + key + '"' + (S.funds < price ? ' disabled' : '') + '>' + (lv === 0 ? '建てる' : '増やす') + '：' + price + '万円</button>') + '</span></div>' +
+      '<p class="sub" style="margin:2px 0 10px">' + desc + '</p>';
+  }
+  html += '</div>';
+  $main.innerHTML = html;
+  for (const b of document.querySelectorAll("[data-fac]")) b.onclick = () => {
+    const key = b.dataset.fac;
+    const base = FACILITIES.find((f) => f[0] === key)[2];
+    const price = Math.round(base * Math.pow(1.8, F[key]));
+    if (F[key] < 3 && S.funds >= price) { S.funds -= price; F[key]++; render(); }
+  };
 }
 function renderGen() {
   const types = [["barcode", "バーコード"], ["qr", "QR・文字列"], ["song", "曲名"]];
@@ -10863,11 +10940,16 @@ function renderHorse() {
     '<div class="card"><div class="horse"><div class="cv"></div><div><b style="font-size:18px">' + esc(h.name) + "</b><br>" +
     '<span class="sub">' + esc(h.lineage) + "／" + h.sex + "・" + ageLabel(h) + "（" + h.ageWeeks + "週目）<br>" +
     esc(COAT_NAMES[h.coat.palette]) + "／馬体重 " + h.weight + "kg<br>成長型：" + esc(h.growth) + "／気性：" + esc(h.temperament) + "<br>適性：" + h.aptitude.center + "m ±" + h.aptitude.width + "m（" + esc(h.aptitude.surface) + "）<br>由来：" + esc(h.originType) + "「" + esc(h.origin) + "」</span></div></div></div>" +
+    '<div class="card"><h3>状態と方針</h3>' +
+    '<div class="ab"><span>疲労</span><span>' + (h.fatigue || 0) + '（体調：' + condLabel(h) + '）</span></div><div class="bar"><i style="width:' + (h.fatigue || 0) + '%;background:#c96a4a"></i></div>' +
+    Object.entries(POLICIES).map(([k, p]) => '<button class="btn ' + ((h.policy || "balance") === k ? "sel" : "") + '" data-pol="' + k + '">' + p.label + '</button>').join("") +
+    '<p class="sub">方針は次の週から効く。仕上げは疲労が大きい代わりに、狙った能力の発現が年齢の天井を越えて伸びる。疲労85以上では伸びが止まり、能力も1割引かれる。</p></div>' +
     '<div class="card"><h3>能力（発現率で動く）</h3>' + abilityRows(h) + "</div>" +
     '<div class="card"><h3>因子</h3>' + factorTags(h) + '<p class="sub">系統の因子：' + h.lineageFactors.join("、") + "</p></div>" +
     '<div class="card"><h3>DNA（6対の染色体）</h3><div class="dna">' + dnaHtml + '</div><p class="sub">コドン（3塩基）の並びが素質と因子を決める。配合ではこの配列が交叉する。</p></div>' +
     '<button class="btn" id="back">牧場へ戻る</button>';
   document.querySelector("#main .cv").appendChild(spriteCanvas(h.coat, 3));
+  for (const b of document.querySelectorAll("[data-pol]")) b.onclick = () => { h.policy = b.dataset.pol; render(); };
   document.getElementById("back").onclick = () => { S.screen = "ranch"; render(); };
 }
 function renderSettings() {
@@ -10878,13 +10960,14 @@ function renderSettings() {
     '<button class="btn" id="export">書き出す</button><button class="btn" id="import">読み込む</button></div>' +
     '<div class="card"><h3>最初からやり直す</h3><button class="btn danger" id="reset">全て消してやり直す</button></div>';
   document.getElementById("export").onclick = () => {
-    document.getElementById("io").value = JSON.stringify({ week: S.week, funds: S.funds, horses: S.horses, nextId: S.nextId });
+    document.getElementById("io").value = JSON.stringify({ week: S.week, funds: S.funds, horses: S.horses, nextId: S.nextId, facilities: S.facilities });
   };
   document.getElementById("import").onclick = () => {
     try {
       const p = JSON.parse(document.getElementById("io").value);
       if (!p || !Array.isArray(p.horses)) throw new Error("bad");
-      S.week = p.week; S.funds = p.funds; S.horses = p.horses; S.nextId = p.nextId; S.screen = "ranch";
+      S.week = p.week; S.funds = p.funds; S.horses = p.horses; S.nextId = p.nextId; if (p.facilities) S.facilities = p.facilities; S.screen = "ranch";
+      for (const h of S.horses) { if (!h.policy) h.policy = "balance"; if (h.fatigue == null) h.fatigue = 0; }
       render();
     } catch (e) { alert("読み込めなかった。書き出しの文が壊れている。"); }
   };
@@ -11104,7 +11187,7 @@ async function readFromPhoto(file) {
 document.getElementById("scan-close").onclick = stopLiveScan;
 load();
 render();
-window.__coderanch = { get state() { return S; }, generateHorse, drawSprite, renderHorseHD, renderScene };
+window.__coderanch = { get state() { return S; }, generateHorse, drawSprite, renderHorseHD, renderScene, advanceWeek };
 </script>
 </body>
 </html>
