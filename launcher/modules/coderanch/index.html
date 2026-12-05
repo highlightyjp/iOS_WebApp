@@ -10475,15 +10475,15 @@ function renderHorseHD(coat) {
   }
   // ---- 体の輪郭（解剖のランドマーク） ----
   let outline = [
-    [13, 24], [18, 22], [34, 22.5], [48, 21.5], [56, 20],       // 尻→背→鬐甲
+    [12, 22], [16, 21], [32, 21.5], [48, 21], [56, 20],         // 尻→背→鬐甲
     [63, 9], [71, 3.5], [79, 1.5],                               // 張った首の稜線→項
     [86, 3], [89, 6.5], [92, 10], [95, 14], [92, 17], [86, 16], [77, 11.5], // 頭：額→鼻→口→顎→喉
-    [71, 16], [65, 24], [62, 32], [63, 38], [66, 41],            // 首の下→胸
-    [62, 47], [52, 47.5], [38, 47.5], [27, 45], [21, 39], [15, 36], [12, 30], // 腹→尻の下
+    [72, 17], [67, 25], [64, 33], [66, 39], [68, 42],            // 首の下→胸（太く押し出す）
+    [63, 49], [52, 50], [38, 50], [26, 47], [20, 41], [12, 36], [8.5, 30], // 腹→尻の下（深く、尻は丸く張る）
   ];
   if (coat.body === "longface") outline = outline.map(([x, y]) => (x === 86 ? [87, 2.6] : x === 92 ? [93, 10.5] : [x, y]));
   if (coat.body === "dished") outline = outline.map(([x, y]) => (x === 86 ? [87, 2.4] : x === 92 ? [91, 10] : [x, y]));
-  if (coat.body === "sturdy") outline = outline.map(([x, y]) => [40 + (x - 40) * 1.05, y >= 43 ? y + 1.5 : y]);
+  if (coat.body === "sturdy") outline = outline.map(([x, y]) => [40 + (x - 40) * 1.05, y >= 45 ? y + 1.5 : y]);
   const denseOutline = [];
   for (let i = 0; i < outline.length; i++) {
     const a = outline[i], b = outline[(i + 1) % outline.length];
@@ -10493,28 +10493,28 @@ function renderHorseHD(coat) {
   // ---- 脚（関節のある形） ----
   function frontLeg(ox, col, Tg, fwd) {
     if (fwd) {
-      bPoly(Tg, [[60 + ox, 36], [67 + ox, 37], [66 + ox, 55], [62 + ox, 55]], col, true);
-      bRect(Tg, 63 + ox, 55, 66 + ox, 69, col, true);
+      bPoly(Tg, [[58 + ox, 36], [69 + ox, 37], [68 + ox, 55], [60 + ox, 55]], col, true);
+      bRect(Tg, 61 + ox, 55, 68 + ox, 69, col, true);
       bPoly(Tg, [[63 + ox, 69], [66 + ox, 69], [69 + ox, 76], [65 + ox, 76]], col, true);
       bPoly(Tg, [[64.5 + ox, 75.5], [70 + ox, 75.5], [70.5 + ox, 79.2], [64 + ox, 79.2]], F, true);
     } else {
-      bPoly(Tg, [[59 + ox, 38], [66 + ox, 38], [63 + ox, 57], [60 + ox, 57]], col, true);
-      bRect(Tg, 60 + ox, 57, 63 + ox, 70, col, true);
+      bPoly(Tg, [[57 + ox, 38], [68 + ox, 38], [65 + ox, 57], [58 + ox, 57]], col, true);
+      bRect(Tg, 58 + ox, 57, 65 + ox, 70, col, true);
       bPoly(Tg, [[60 + ox, 70], [63 + ox, 70], [65 + ox, 77], [61 + ox, 77]], col, true);
       bPoly(Tg, [[60.5 + ox, 76], [65 + ox, 76], [65.5 + ox, 79.2], [60 + ox, 79.2]], F, true);
     }
   }
   function hindLeg(ox, col, Tg, back) {
     if (back) {
-      bPoly(Tg, [[26 + ox, 27], [13 + ox, 30], [16 + ox, 44], [27 + ox, 42]], col, true);
-      bPoly(Tg, [[16 + ox, 43], [12 + ox, 56], [17 + ox, 56], [21 + ox, 44]], col, true);
-      bRect(Tg, 12 + ox, 56, 16 + ox, 69, col, true);
+      bPoly(Tg, [[27 + ox, 26], [11 + ox, 29], [15 + ox, 45], [28 + ox, 43]], col, true);
+      bPoly(Tg, [[15 + ox, 43], [11 + ox, 56], [18 + ox, 56], [21 + ox, 44]], col, true);
+      bRect(Tg, 11 + ox, 56, 17 + ox, 69, col, true);
       bPoly(Tg, [[12 + ox, 69], [16 + ox, 69], [15 + ox, 76], [11 + ox, 76]], col, true);
       bPoly(Tg, [[11 + ox, 75.5], [16.5 + ox, 75.5], [17 + ox, 79.2], [10.5 + ox, 79.2]], F, true);
     } else {
-      bPoly(Tg, [[27 + ox, 29], [15 + ox, 33], [19 + ox, 46], [29 + ox, 46]], col, true);
-      bPoly(Tg, [[19 + ox, 45], [16 + ox, 58], [21 + ox, 58], [24 + ox, 46]], col, true);
-      bRect(Tg, 16 + ox, 58, 20 + ox, 70, col, true);
+      bPoly(Tg, [[28 + ox, 28], [13 + ox, 31], [17 + ox, 46], [30 + ox, 46]], col, true);
+      bPoly(Tg, [[17 + ox, 45], [14 + ox, 58], [22 + ox, 58], [24 + ox, 46]], col, true);
+      bRect(Tg, 14 + ox, 58, 21 + ox, 70, col, true);
       bPoly(Tg, [[16 + ox, 70], [20 + ox, 70], [22 + ox, 77], [18 + ox, 77]], col, true);
       bPoly(Tg, [[16.5 + ox, 76], [22 + ox, 76], [22.5 + ox, 79.2], [16 + ox, 79.2]], F, true);
     }
@@ -10523,7 +10523,7 @@ function renderHorseHD(coat) {
   hindLeg(-3, Dk, T, false); frontLeg(-3, Dk, T, false);
   hindLeg(-3, Dk, LM, false); frontLeg(-3, Dk, LM, false);
   // ---- 尾 ----
-  const tailLine = coat.mane === "short_tail" ? [[13, 24], [10, 32], [9, 42], [10, 48]] : [[13, 24], [9, 32], [8, 44], [9, 57], [11, 68], [13, 73]];
+  const tailLine = coat.mane === "short_tail" ? [[12, 23], [9, 31], [8, 41], [9, 47]] : [[12, 23], [8, 31], [7, 43], [8, 56], [10, 67], [12, 72]];
   const tailDense = catmull(tailLine, false, 5);
   tailDense.forEach(([x, y], i) => {
     const r = Math.max(1.1, 4.2 - i / 7);
@@ -10548,7 +10548,8 @@ function renderHorseHD(coat) {
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
     if (rawGet(BM, x, y)) { if (topY[x] < 0) topY[x] = y; botY[x] = y; }
   }
-  const masses = [[56, 33, 11, 10], [39, 34, 19, 11], [21, 32, 11, 10]]; // 肩・胴・尻
+  const strongS = mix(B, K, 0.30), strongH = mix(B, [255, 255, 255], 0.14);
+  const masses = [[54, 34, 12, 11], [38, 36, 20, 12], [20, 33, 13, 11]]; // 肩・胴・尻
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const cur = rawGet(T, x, y);
     if (!cur) continue;
@@ -10556,24 +10557,24 @@ function renderHorseHD(coat) {
     if (rawGet(BM, x, y) && eq(cur, B)) {
       const t = (y - topY[x]) / Math.max(1, botY[x] - topY[x]);
       let col = null;
-      if (t < 0.14) col = Hc;
-      else if (t < 0.24 && checker(x, y)) col = Hc;
-      if (t > 0.82) col = Dk;
-      else if (t > 0.60) col = Sc;
-      else if (t > 0.50 && checker(x, y)) col = Sc;
+      if (t < 0.14) col = strongH;
+      else if (t < 0.24 && checker(x, y)) col = strongH;
+      if (t > 0.82) col = mix(B, K, 0.45);
+      else if (t > 0.60) col = strongS;
+      else if (t > 0.50 && checker(x, y)) col = strongS;
       let best = 1e9, bvy = 0;
       for (const [cx, cy, rx, ry] of masses) {
         const n = ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2;
         if (n < best) { best = n; bvy = (ly - cy) / ry; }
       }
       if (best < 1) {
-        if (bvy < -0.3) { if (best < 0.5) col = Hc; else if (checker(x, y)) col = col || Hc; }
-        else if (bvy > 0.4) { if (best < 0.5) col = col === Hc ? B : Sc; else if (checker(x, y) && !col) col = Sc; }
+        if (bvy < -0.3) { if (best < 0.5) col = strongH; else if (checker(x, y)) col = col || strongH; }
+        else if (bvy > 0.4) { if (best < 0.5) col = col === strongH ? B : strongS; else if (checker(x, y) && !col) col = strongS; }
       }
       if (col) rawSet(T, x, y, col);
     } else if (rawGet(LM, x, y) && eq(cur, B)) {
       const depth = Math.max(0, Math.min(1, (ly - 54) / 24));
-      if (depth > 0.2 && ((x * 7 + y * 13) % 10) / 10 < depth) rawSet(T, x, y, Sc);
+      if (depth > 0.2 && ((x * 7 + y * 13) % 10) / 10 < depth) rawSet(T, x, y, strongS);
     }
   }
   const sheen = mix(B, [255, 255, 255], 0.16);
@@ -10600,7 +10601,7 @@ function renderHorseHD(coat) {
   if (coat.marking === "star") bPoly(T, [[87, 3], [89, 4], [88, 6], [86, 5]], Wc, false);
   if (coat.marking === "blaze") bPoly(T, [[91, 4.5], [93.5, 6.5], [94.5, 10.5], [92.5, 12.5], [90.5, 7.5]], Wc, false);
   if (coat.marking === "socks") {
-    for (const [x0, x1] of [[63, 66], [12, 16]]) {
+    for (const [x0, x1] of [[61, 68], [11, 17]]) {
       bRect(T, x0, 66, x1, 70, Wc, true);
       bRect(T, x0, 70, x1, 70, mix(Wc, Sc, 0.35), true);
     }
@@ -10618,9 +10619,9 @@ function renderHorseHD(coat) {
   bSet(T, 88.8, 6.8, Wc, false);
   bEllipse(T, 93.8, 11.2, 95, 12.6, K, false);              // 鼻の穴
   bLine(T, [[88.5, 16.8], [92, 16]], K, 0.8, false);        // 口
-  bLine(T, catmull([[55, 25], [53, 33], [54, 41]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 肩の溝
-  bLine(T, catmull([[24, 28], [20, 35], [19, 42]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 腿の溝
-  bLine(T, catmull([[72, 10], [66, 18], [62, 27]], false, 4), mix(B, Sc, 0.4), 0.8, false);    // 首の溝
+  bLine(T, catmull([[53, 26], [51, 35], [52, 44]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 肩の溝
+  bLine(T, catmull([[23, 27], [18, 35], [17, 43]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 腿の溝
+  bLine(T, catmull([[73, 11], [68, 19], [64, 28]], false, 4), mix(B, Sc, 0.4), 0.8, false);    // 首の溝
   // ---- 仕上げ：穴と内側ノイズの掃除（構造と細部は保護） ----
   const protect = (c) => eq(c, K) || eq(c, Wc) || eq(c, M) || eq(c, mm);
   for (let round = 0; round < 2; round++) {
