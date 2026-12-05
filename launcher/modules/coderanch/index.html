@@ -27,7 +27,7 @@
   nav.tabs button { flex: 1; padding: 14px 4px; font-size: 14px; background: none; border: none; color: #a9c2d8; }
   nav.tabs button.sel { color: #fff; font-weight: bold; background: #1d2f45; }
   .horse { display: flex; gap: 10px; align-items: center; }
-  .horse canvas { background: #27405a; border-radius: 8px; image-rendering: pixelated; }
+  .horse canvas { background: #27405a; border-radius: 8px; }
   .bar { height: 10px; background: #0d1622; border-radius: 5px; overflow: hidden; margin: 3px 0 7px; }
   .bar i { display: block; height: 100%; background: linear-gradient(90deg, #57a773, #9fd356); }
   .ab { font-size: 13px; display: flex; justify-content: space-between; }
@@ -10349,6 +10349,283 @@ function drawSprite(canvas, coat, scale) {
     ctx.fillRect(x * scale, y * scale, scale, scale);
   }
 }
+
+/* ================= HD描画（ドット絵システム hd.py の写し） =================
+   形の定義から描く 96x88。陰影は体の丸みに沿う曲面、輪郭は光側を弱く影側を強く。
+   牧場の景色（256x160）も同じ道具で描く。 */
+function hexRgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16), 255]; }
+function makeBuf(w, h, withMask, ss) {
+  ss = ss || 1;
+  return { w: w * ss, h: h * ss, lw: w, lh: h, ss, d: new Uint8ClampedArray(w * ss * h * ss * 4), m: withMask ? new Uint8Array(w * ss * h * ss) : null, yoff: 0 };
+}
+function bSet(T, x, y, col, maskIt) { // 論理座標で受ける
+  const bx = Math.round(x * T.ss), by = Math.round(y * T.ss) + (T.yoff || 0) * T.ss;
+  if (bx < 0 || by < 0 || bx >= T.w || by >= T.h) return;
+  const i = (by * T.w + bx) * 4;
+  T.d[i] = col[0]; T.d[i + 1] = col[1]; T.d[i + 2] = col[2]; T.d[i + 3] = 255;
+  if (maskIt && T.m) T.m[by * T.w + bx] = 1;
+}
+function rawSet(T, bx, by, col) { // バッファ座標で直接書く（陰影用）
+  if (bx < 0 || by < 0 || bx >= T.w || by >= T.h) return;
+  const i = (by * T.w + bx) * 4;
+  T.d[i] = col[0]; T.d[i + 1] = col[1]; T.d[i + 2] = col[2]; T.d[i + 3] = 255;
+}
+function rawGet(T, bx, by) {
+  if (bx < 0 || by < 0 || bx >= T.w || by >= T.h) return null;
+  const i = (by * T.w + bx) * 4;
+  if (T.d[i + 3] === 0) return null;
+  return [T.d[i], T.d[i + 1], T.d[i + 2]];
+}
+function bGet(T, x, y) { return rawGet(T, Math.round(x * T.ss), Math.round(y * T.ss) + (T.yoff || 0) * T.ss); }
+function bRect(T, x0, y0, x1, y1, col, maskIt) {
+  const ss = T.ss, yo = (T.yoff || 0) * ss;
+  for (let by = Math.floor(y0 * ss); by < (y1 + 1) * ss; by++) for (let bx = Math.floor(x0 * ss); bx < (x1 + 1) * ss; bx++) {
+    if (bx < 0 || by + yo < 0 || bx >= T.w || by + yo >= T.h) continue;
+    const i = ((by + yo) * T.w + bx) * 4;
+    T.d[i] = col[0]; T.d[i + 1] = col[1]; T.d[i + 2] = col[2]; T.d[i + 3] = 255;
+    if (maskIt && T.m) T.m[(by + yo) * T.w + bx] = 1;
+  }
+}
+function bEllipse(T, x0, y0, x1, y1, col, maskIt) {
+  const ss = T.ss, yo = (T.yoff || 0) * ss;
+  const cx = (x0 + x1) / 2 * ss, cy = (y0 + y1) / 2 * ss, rx = (x1 - x0) / 2 * ss, ry = (y1 - y0) / 2 * ss;
+  if (rx <= 0 || ry <= 0) return;
+  for (let by = Math.floor(y0 * ss); by <= Math.ceil(y1 * ss); by++) for (let bx = Math.floor(x0 * ss); bx <= Math.ceil(x1 * ss); bx++) {
+    const dx = (bx - cx) / rx, dy = (by - cy) / ry;
+    if (dx * dx + dy * dy > 1) continue;
+    if (bx < 0 || by + yo < 0 || bx >= T.w || by + yo >= T.h) continue;
+    const i = ((by + yo) * T.w + bx) * 4;
+    T.d[i] = col[0]; T.d[i + 1] = col[1]; T.d[i + 2] = col[2]; T.d[i + 3] = 255;
+    if (maskIt && T.m) T.m[(by + yo) * T.w + bx] = 1;
+  }
+}
+function bPoly(T, pts, col, maskIt) {
+  const ss = T.ss, yo = (T.yoff || 0) * ss;
+  const P = pts.map(([x, y]) => [x * ss, y * ss]);
+  let minY = 1e9, maxY = -1e9;
+  for (const p of P) { minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+  for (let by = Math.floor(minY); by <= Math.ceil(maxY); by++) {
+    for (let bx = 0; bx < T.w; bx++) {
+      const px = bx + 0.5, py = by + 0.5;
+      let inside = false;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+        const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+        if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      if (!inside || by + yo < 0 || by + yo >= T.h) continue;
+      const idx = (by + yo) * T.w + bx, i4 = idx * 4;
+      T.d[i4] = col[0]; T.d[i4 + 1] = col[1]; T.d[i4 + 2] = col[2]; T.d[i4 + 3] = 255;
+      if (maskIt && T.m) T.m[idx] = 1;
+    }
+  }
+}
+function bLine(T, pts, col, width, maskIt) {
+  const r = (width || 1) / 2;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    const len = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(len * 2 * T.ss));
+    for (let t = 0; t <= steps; t++) {
+      const x = x0 + (x1 - x0) * t / steps, y = y0 + (y1 - y0) * t / steps;
+      if (r * T.ss <= 0.6) bSet(T, x, y, col, maskIt);
+      else bEllipse(T, x - r, y - r, x + r, y + r, col, maskIt);
+    }
+  }
+}
+function bArc(T, x0, y0, x1, y1, a0, a1, col) {
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  const norm = (v) => ((v % 360) + 360) % 360;
+  const total = (norm(a1) - norm(a0) + 360) % 360 || 360;
+  for (let dgr = 0; dgr <= total; dgr += 0.7) {
+    const rad = (norm(a0) + dgr) * Math.PI / 180;
+    bSet(T, cx + rx * Math.cos(rad), cy + ry * Math.sin(rad), col, false);
+  }
+}
+function bufToCanvas(T) {
+  const cv = document.createElement("canvas");
+  cv.width = T.w; cv.height = T.h;
+  const cx = cv.getContext("2d");
+  cx.putImageData(new ImageData(T.d, T.w, T.h), 0, 0);
+  return cv;
+}
+function renderHorseHD(coat) {
+  const pal = window.CR_PALETTES[coat.palette];
+  const C = (role) => hexRgb(pal[role]);
+  const B = C("B"), Sc = C("S"), Hc = C("H"), Dk = C("D"), M = C("M"), mm = C("m"), K = C("K"), F = C("F"), Wc = C("W");
+  const T = makeBuf(96, 88, true, 3); T.yoff = 6;
+  const BM = makeBuf(96, 88, false, 3); BM.yoff = 6; // 体マスク（胴・首・頭だけ）
+  const belly = coat.body === "sturdy" ? 47 : 46;
+  const legW = coat.body === "sturdy" ? 2 : 0;
+  function leg(hip_x, bend_x, upper_w, far) {
+    const col = far ? Dk : B;
+    bPoly(T, [[hip_x - upper_w / 2, 40], [hip_x + upper_w / 2, 40], [bend_x + 1.5, 59], [bend_x - 1.5, 59]], col, true);
+    bRect(T, bend_x - 1, 59, bend_x + 1, 72, col, true);
+    bRect(T, bend_x - 2, 72, bend_x + 2, 75, F, true);
+  }
+  leg(30, 32, 6 + legW, true);
+  leg(64, 64, 5 + legW, true);
+  // 尾
+  const tailPts = coat.mane === "short_tail" ? [[18, 28], [15, 36], [13, 44], [12, 50]] : [[18, 28], [15, 36], [13, 45], [12, 54], [12, 62]];
+  const dense = [];
+  for (let i = 0; i < tailPts.length - 1; i++) {
+    const [x0, y0] = tailPts[i], [x1, y1] = tailPts[i + 1];
+    for (let t = 0; t < 4; t++) dense.push([x0 + (x1 - x0) * t / 4, y0 + (y1 - y0) * t / 4]);
+  }
+  dense.push(tailPts[tailPts.length - 1]);
+  dense.forEach(([x, y], i) => {
+    const r = Math.max(1.6, 3.4 - i / 6);
+    bEllipse(T, x - r, y - r * 0.8, x + r, y + r * 0.8, M, true);
+  });
+  // 体・首・頭（体型で頭の形が変わる）
+  const headPolys = {
+    standard: [[79, 6], [87, 8], [94, 13], [94, 18], [90, 21], [84, 18], [79, 12]],
+    longface: [[79, 6], [88, 7], [95, 12], [95, 17], [90, 21], [84, 18], [79, 12]],
+    dished: [[79, 6], [86, 7], [92, 12], [92, 16], [88, 19], [83, 16], [79, 12]],
+    sturdy: [[79, 6], [87, 8], [94, 13], [94, 18], [90, 21], [84, 18], [79, 12]],
+  };
+  function bodyShape(Tg, col, maskIt) {
+    bEllipse(Tg, coat.body === "sturdy" ? 13 : 16, 24, coat.body === "sturdy" ? 71 : 68, belly, col, maskIt);
+    bPoly(Tg, [[57, 28], [79, 7], [83, 10], [78, 15], [71, 24], [66, 36], [61, 39], [56, 33]], col, maskIt);
+    bPoly(Tg, headPolys[coat.body] || headPolys.standard, col, maskIt);
+    bPoly(Tg, [[80, 6], [82, 0], [85, 5]], col, maskIt);
+  }
+  bodyShape(T, B, true);
+  bodyShape(BM, [255, 255, 255, 255], false);
+  bPoly(T, [[84, 5], [87, 1], [90, 6], [88, 10], [85, 9]], Dk, true); // 遠の耳
+  leg(24, 30, 7 + legW, false);
+  leg(60, 59, 6 + legW, false);
+  // 陰影（胴は楕円の丸みに沿う曲面、際はディザ）
+  const checker = (x, y) => (x + y) % 2 === 0;
+  const eq = (a, b) => a && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const SS = T.ss, YO = 6 * SS;
+  for (let by = 24 * SS + YO; by <= belly * SS + YO; by++) for (let bx = 16 * SS; bx <= 68 * SS; bx++) {
+    if (!rawGet(BM, bx, by) || !eq(rawGet(T, bx, by), B)) continue;
+    const lx = bx / SS, ly = by / SS - 6;
+    const nx = (lx - 42) / 26.0, ny = (ly - 35) / 11.0;
+    const th = 0.55 - 0.35 * nx * nx;
+    if (ny > th + 0.15 || (ny > th && checker(bx, by))) rawSet(T, bx, by, Sc);
+    else if (ny < -0.55 && Math.abs(nx) < 0.8 && (ny < -0.7 || checker(bx, by))) rawSet(T, bx, by, Hc);
+  }
+  for (let by = YO; by < 80 * SS + YO; by++) for (let bx = 0; bx < T.w; bx++) {
+    if (!rawGet(BM, bx, by) || !eq(rawGet(T, bx, by), B)) continue;
+    const lx = bx / SS, ly = by / SS - 6;
+    if (lx >= 69) {
+      if (ly <= 9 && checker(bx, by)) rawSet(T, bx, by, Hc);
+      else if (ly >= 18) rawSet(T, bx, by, Sc);
+    }
+  }
+  for (let by = 10 * SS + YO; by < 40 * SS + YO; by++) for (let bx = 0; bx < T.w; bx++) {
+    const lx = bx / SS, ly = by / SS - 6;
+    if (rawGet(BM, bx, by) && eq(rawGet(T, bx, by), B) && lx > 62 + (ly - 10) * 0.55 && checker(bx, by)) rawSet(T, bx, by, Sc);
+  }
+  // 模様・白斑
+  if (coat.pattern === "piebald") {
+    for (const [cx, cy, rx, ry] of [[32, 32, 7, 5], [52, 38, 6, 4]]) bEllipse(T, cx - rx, cy - ry, cx + rx, cy + ry, Wc, false);
+  }
+  if (coat.pattern === "dapple") {
+    const r = rng(4);
+    for (let i = 0; i < 22; i++) {
+      const x = 24 + Math.floor(r() * 39), y = 27 + Math.floor(r() * 14);
+      if (bGet(BM, x, y)) { bSet(T, x, y, Hc, false); if (bGet(BM, x + 1, y)) bSet(T, x + 1, y, Hc, false); }
+    }
+  }
+  if (coat.marking === "star") bPoly(T, [[87, 10], [89, 11], [88, 13], [86, 12]], Wc, false);
+  if (coat.marking === "blaze") bPoly(T, [[90, 10], [92, 12], [93, 16], [91, 19], [89, 14]], Wc, false);
+  if (coat.marking === "socks") for (const cx of [27, 32, 60, 64]) bRect(T, cx - 1, 66, cx + 1, 71, Wc, true);
+  // たてがみ
+  const crestW = coat.mane === "long" ? 4 : 3;
+  bLine(T, [[57, 26], [65, 17], [72, 10], [79, 5]], M, crestW, true);
+  for (const [x, y] of [[63, 19], [69, 13], [75, 8]]) bLine(T, [[x, y], [x + 3, y + (coat.mane === "long" ? 8 : 5)]], M, 2, true);
+  bPoly(T, [[78, 3], [83, 1], [85, 7], [80, 8]], M, true); // 前髪
+  dense.forEach(([x, y], i) => { if (i % 3 === 0) bLine(T, [[x - 1, y - 2], [x, y + 3]], mm, 1, false); });
+  // 細部
+  bEllipse(T, 85, 11, 87, 13, K, false);
+  bSet(T, 86, 11, Wc, false);
+  bSet(T, 91, 17, K, false);
+  bLine(T, [[89, 20], [92, 19]], K, 1, false);
+  bArc(T, 52, 30, 64, 44, 300, 80, Sc);
+  bArc(T, 18, 30, 30, 44, 180, 320, Sc);
+  // 輪郭（光側は弱く、影側は強く締める）
+  const out = new Uint8ClampedArray(T.d);
+  for (let y = 0; y < T.h; y++) for (let x = 0; x < T.w; x++) {
+    if (!T.m[y * T.w + x]) continue;
+    let edge = false, light = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= T.w || ny >= T.h || !T.m[ny * T.w + nx]) edge = true;
+    }
+    if (!edge) continue;
+    if ((y > 0 && !T.m[(y - 1) * T.w + x]) || (x > 0 && !T.m[y * T.w + x - 1])) light = true;
+    const t = light ? 0.38 : 0.72;
+    const i = (y * T.w + x) * 4;
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round(T.d[i + c] * (1 - t) + K[c] * t);
+    out[i + 3] = 255;
+  }
+  T.d.set(out);
+  return bufToCanvas(T);
+}
+function drawSpriteHD(canvas, coat, scale) {
+  scale = scale || 2;
+  canvas.width = 96 * scale; canvas.height = 88 * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(renderHorseHD(coat), 0, 0, canvas.width, canvas.height);
+}
+/* 牧場の景色（scene_bg の写し） */
+function renderScene(seed) {
+  const T = makeBuf(256, 160, false, 2);
+  const r = rng(seed || 7);
+  const mix = (a, b, t) => [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t), 255];
+  for (let y = 0; y < 84; y++) {
+    const col = mix([96, 165, 231], [196, 228, 248], y / 84);
+    bRect(T, 0, y, 255, y, col, false);
+  }
+  for (let y = 70; y < 86; y++) for (let x = 0; x < 256; x++) {
+    if ((x + y) % 2 === 0) { const c = bGet(T, x, y); if (c) bSet(T, x, y, [Math.min(255, c[0] + 14), Math.min(255, c[1] + 14), Math.min(255, c[2] + 14), 255], false); }
+  }
+  function cloud(cx, cy, sc) {
+    for (const [dx, dy, rr] of [[-14, 2, 8], [0, -2, 11], [13, 1, 9], [4, 4, 10]]) bEllipse(T, cx + dx * sc - rr * sc, cy + dy * sc - rr * sc * 0.6, cx + dx * sc + rr * sc, cy + dy * sc + rr * sc * 0.6, [214, 228, 240, 255], false);
+    for (const [dx, dy, rr] of [[-12, 0, 9], [2, -4, 12], [14, 0, 9], [2, 2, 11]]) bEllipse(T, cx + dx * sc - rr * sc, cy + dy * sc - rr * sc * 0.6, cx + dx * sc + rr * sc, cy + dy * sc + rr * sc * 0.6, [255, 255, 255, 255], false);
+  }
+  cloud(52, 26, 1.0); cloud(168, 16, 0.8); cloud(224, 38, 0.6);
+  bEllipse(T, -40, 52, 150, 110, [146, 199, 114, 255], false);
+  bEllipse(T, 110, 58, 300, 112, [128, 186, 99, 255], false);
+  bRect(T, 0, 84, 255, 159, [104, 176, 76, 255], false);
+  const grassCols = [[88, 156, 62], [124, 196, 92], [96, 166, 70], [140, 210, 110]];
+  for (let i = 0; i < 2600; i++) {
+    const x = Math.floor(r() * 256), y = 84 + Math.floor(r() * 76);
+    const c = grassCols[Math.floor(r() * 4)];
+    bSet(T, x, y, [c[0], c[1], c[2], 255], false);
+    if (y + 1 < 160 && r() < 0.4) bSet(T, x, y + 1, [c[0], c[1], c[2], 255], false);
+  }
+  bEllipse(T, 8, 118, 108, 152, [178, 140, 92, 255], false);
+  for (let i = 0; i < 500; i++) {
+    const x = 10 + Math.floor(r() * 97), y = 120 + Math.floor(r() * 31);
+    if (((x - 58) / 50) ** 2 + ((y - 135) / 16) ** 2 < 1) { const c = [[160, 122, 78], [196, 158, 108]][Math.floor(r() * 2)]; bSet(T, x, y, [c[0], c[1], c[2], 255], false); }
+  }
+  bRect(T, 14, 74, 62, 118, [146, 84, 52, 255], false);
+  bPoly(T, [[8, 76], [38, 56], [68, 76]], [96, 54, 34, 255], false);
+  bPoly(T, [[8, 76], [38, 56], [68, 76], [62, 76], [38, 62], [14, 76]], [120, 68, 40, 255], false);
+  bRect(T, 30, 92, 46, 118, [84, 48, 28, 255], false);
+  bLine(T, [[30, 92], [46, 92], [46, 118], [30, 118], [30, 92]], [240, 234, 220, 255], 1, false);
+  bLine(T, [[30, 105], [46, 105]], [240, 234, 220, 255], 1, false);
+  bRect(T, 18, 82, 26, 90, [250, 226, 150, 255], false);
+  bRect(T, 50, 82, 58, 90, [250, 226, 150, 255], false);
+  bPoly(T, [[216, 118], [222, 118], [220, 88], [218, 88]], [110, 76, 44, 255], false);
+  for (const [cx, cy, rr, col] of [[219, 74, 20, [66, 138, 52]], [205, 82, 14, [76, 150, 60]], [233, 82, 14, [76, 150, 60]], [219, 64, 14, [86, 164, 70]]]) bEllipse(T, cx - rr, cy - rr, cx + rr, cy + rr, [col[0], col[1], col[2], 255], false);
+  bEllipse(T, 188, 128, 250, 152, [126, 195, 238, 255], false);
+  bEllipse(T, 192, 131, 246, 149, [156, 212, 246, 255], false);
+  for (let i = 0; i < 14; i++) bSet(T, 198 + Math.floor(r() * 43), 134 + Math.floor(r() * 13), [255, 255, 255, 255], false);
+  // 柵
+  for (let x = 0; x < 256; x += 32) {
+    bRect(T, x + 14, 96, x + 18, 122, [122, 84, 48, 255], false);
+    bRect(T, x + 14, 96, x + 18, 99, [150, 108, 64, 255], false);
+  }
+  bRect(T, 0, 102, 255, 106, [134, 94, 54, 255], false);
+  bRect(T, 0, 114, 255, 118, [134, 94, 54, 255], false);
+  bLine(T, [[0, 102], [255, 102]], [160, 118, 70, 255], 1, false);
+  return bufToCanvas(T);
+}
 </script>
 <script>
 "use strict";
@@ -10374,7 +10651,7 @@ function header() {
 }
 function spriteCanvas(coat, scale) {
   const c = document.createElement("canvas");
-  drawSprite(c, coat, scale || 3);
+  drawSpriteHD(c, coat, scale || 2);
   return c;
 }
 function abilityRows(horse) {
@@ -10399,7 +10676,8 @@ function render() {
   save();
 }
 function renderRanch() {
-  let html = '<button class="bigbtn" id="next-week">次の週へ（第' + (S.week + 1) + "週）</button>";
+  let html = '<div class="card" style="padding:6px"><canvas id="ranch-scene" width="512" height="320" style="width:100%;display:block;border-radius:8px"></canvas></div>' +
+    '<button class="bigbtn" id="next-week">次の週へ（第' + (S.week + 1) + "週）</button>";
   if (!S.horses.length) {
     html += '<div class="card"><h3>まだ馬がいない</h3><p class="sub">下の「生まれる」から、バーコード・QR・曲名のどれかで最初の個体を迎える。店の棚のコードでも始められる。</p></div>';
   }
@@ -10409,9 +10687,19 @@ function renderRanch() {
       '<span class="sub">' + esc(h.lineage) + "／" + esc(COAT_NAMES[h.coat.palette]) + "／" + esc(h.temperament) + "<br>適性の中心 " + h.aptitude.center + "m（" + esc(h.aptitude.surface) + "）</span></div></div>";
   }
   $main.innerHTML = html;
+  const sc = document.getElementById("ranch-scene");
+  if (sc) {
+    const cx = sc.getContext("2d");
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(renderScene(7), 0, 0, 512, 320);
+    S.horses.slice(0, 4).forEach((h, i) => {
+      cx.drawImage(renderHorseHD(h.coat), (16 + i * 58) * 2, 58 * 2, 192, 176);
+    });
+  }
   document.getElementById("next-week").onclick = advanceWeek;
   for (const card of document.querySelectorAll("[data-horse]")) {
-    card.querySelector(".cv").appendChild(spriteCanvas(S.horses.find((x) => x.id == card.dataset.horse).coat, 3));
+    card.querySelector(".cv").appendChild(spriteCanvas(S.horses.find((x) => x.id == card.dataset.horse).coat, 2));
     card.onclick = () => { S.sel = Number(card.dataset.horse); S.screen = "horse"; render(); };
   }
 }
@@ -10479,7 +10767,7 @@ function renderGen() {
     render();
   };
   if (S.preview) {
-    document.querySelector("#main .card .cv, #main .card:last-child .cv").appendChild(spriteCanvas(S.preview.coat, 3));
+    document.querySelector("#main .card .cv, #main .card:last-child .cv").appendChild(spriteCanvas(S.preview.coat, 2));
     for (const b of document.querySelectorAll("[data-cand]")) b.onclick = () => { document.getElementById("name-input").value = b.dataset.cand; };
     document.getElementById("adopt").onclick = () => {
       const h = S.preview, cands = nameCandidates(h);
@@ -10505,7 +10793,7 @@ function renderHorse() {
     '<div class="card"><h3>因子</h3>' + factorTags(h) + '<p class="sub">系統の因子：' + h.lineageFactors.join("、") + "</p></div>" +
     '<div class="card"><h3>DNA（6対の染色体）</h3><div class="dna">' + dnaHtml + '</div><p class="sub">コドン（3塩基）の並びが素質と因子を決める。配合ではこの配列が交叉する。</p></div>' +
     '<button class="btn" id="back">牧場へ戻る</button>';
-  document.querySelector("#main .cv").appendChild(spriteCanvas(h.coat, 4));
+  document.querySelector("#main .cv").appendChild(spriteCanvas(h.coat, 3));
   document.getElementById("back").onclick = () => { S.screen = "ranch"; render(); };
 }
 function renderSettings() {
