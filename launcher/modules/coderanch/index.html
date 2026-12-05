@@ -10475,36 +10475,55 @@ function renderHorseHD(coat) {
   }
   // ---- 体の輪郭（解剖のランドマーク） ----
   let outline = [
-    [14, 26], [18, 24], [34, 25], [50, 24], [60, 22],           // 尻→背→鬐甲
-    [68, 14], [75, 8], [80, 4],                                  // 首の稜線→項
-    [87, 5], [92, 9], [95, 13], [95, 17], [92, 20], [86, 19], [80, 15], // 頭：額→鼻→顎→喉
-    [74, 22], [68, 31], [64, 38], [67, 43],                      // 首の下→胸
-    [63, 48.5], [52, 48], [38, 48], [27, 45.5], [22, 40], [16, 38], [13, 32], // 腹→尻の下
+    [13, 24], [18, 22], [34, 22.5], [48, 21.5], [56, 20],       // 尻→背→鬐甲
+    [63, 9], [71, 3.5], [79, 1.5],                               // 張った首の稜線→項
+    [86, 3], [89, 6.5], [92, 10], [95, 14], [92, 17], [86, 16], [77, 11.5], // 頭：額→鼻→口→顎→喉
+    [71, 16], [65, 24], [62, 32], [63, 38], [66, 41],            // 首の下→胸
+    [62, 47], [52, 47.5], [38, 47.5], [27, 45], [21, 39], [15, 36], [12, 30], // 腹→尻の下
   ];
-  if (coat.body === "longface") outline = outline.map(([x, y]) => x >= 84 ? [x + 2.5, y] : [x, y]);
-  if (coat.body === "dished") outline = outline.map(([x, y]) => (x === 87 ? [88, 4.5] : x === 92 ? [91, 9.5] : [x, y]));
+  if (coat.body === "longface") outline = outline.map(([x, y]) => (x === 86 ? [87, 2.6] : x === 92 ? [93, 10.5] : [x, y]));
+  if (coat.body === "dished") outline = outline.map(([x, y]) => (x === 86 ? [87, 2.4] : x === 92 ? [91, 10] : [x, y]));
   if (coat.body === "sturdy") outline = outline.map(([x, y]) => [40 + (x - 40) * 1.05, y >= 43 ? y + 1.5 : y]);
-  const sil = catmull(outline, true, 5);
+  const denseOutline = [];
+  for (let i = 0; i < outline.length; i++) {
+    const a = outline[i], b = outline[(i + 1) % outline.length];
+    denseOutline.push(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+  }
+  const sil = catmull(denseOutline, true, 3);
   // ---- 脚（関節のある形） ----
-  function frontLeg(ox, col, Tg) {
-    bPoly(Tg, [[59 + ox, 38], [66 + ox, 38], [63 + ox, 57], [60 + ox, 57]], col, true);       // 前腕
-    bRect(Tg, 60 + ox, 57, 63 + ox, 70, col, true);                                            // 砲骨
-    bPoly(Tg, [[60 + ox, 70], [63 + ox, 70], [65 + ox, 77], [61 + ox, 77]], col, true);        // 繋
-    bPoly(Tg, [[60.5 + ox, 76], [65 + ox, 76], [65.5 + ox, 79.2], [60 + ox, 79.2]], F, true); // ひづめ
+  function frontLeg(ox, col, Tg, fwd) {
+    if (fwd) {
+      bPoly(Tg, [[60 + ox, 36], [67 + ox, 37], [66 + ox, 55], [62 + ox, 55]], col, true);
+      bRect(Tg, 63 + ox, 55, 66 + ox, 69, col, true);
+      bPoly(Tg, [[63 + ox, 69], [66 + ox, 69], [69 + ox, 76], [65 + ox, 76]], col, true);
+      bPoly(Tg, [[64.5 + ox, 75.5], [70 + ox, 75.5], [70.5 + ox, 79.2], [64 + ox, 79.2]], F, true);
+    } else {
+      bPoly(Tg, [[59 + ox, 38], [66 + ox, 38], [63 + ox, 57], [60 + ox, 57]], col, true);
+      bRect(Tg, 60 + ox, 57, 63 + ox, 70, col, true);
+      bPoly(Tg, [[60 + ox, 70], [63 + ox, 70], [65 + ox, 77], [61 + ox, 77]], col, true);
+      bPoly(Tg, [[60.5 + ox, 76], [65 + ox, 76], [65.5 + ox, 79.2], [60 + ox, 79.2]], F, true);
+    }
   }
-  function hindLeg(ox, col, Tg) {
-    bPoly(Tg, [[27 + ox, 29], [15 + ox, 33], [19 + ox, 46], [29 + ox, 46]], col, true);       // 腿
-    bPoly(Tg, [[19 + ox, 45], [16 + ox, 58], [21 + ox, 58], [24 + ox, 46]], col, true);       // 脛（飛節へ）
-    bRect(Tg, 16 + ox, 58, 20 + ox, 70, col, true);                                            // 砲骨
-    bPoly(Tg, [[16 + ox, 70], [20 + ox, 70], [22 + ox, 77], [18 + ox, 77]], col, true);       // 繋
-    bPoly(Tg, [[16.5 + ox, 76], [22 + ox, 76], [22.5 + ox, 79.2], [16 + ox, 79.2]], F, true); // ひづめ
+  function hindLeg(ox, col, Tg, back) {
+    if (back) {
+      bPoly(Tg, [[26 + ox, 27], [13 + ox, 30], [16 + ox, 44], [27 + ox, 42]], col, true);
+      bPoly(Tg, [[16 + ox, 43], [12 + ox, 56], [17 + ox, 56], [21 + ox, 44]], col, true);
+      bRect(Tg, 12 + ox, 56, 16 + ox, 69, col, true);
+      bPoly(Tg, [[12 + ox, 69], [16 + ox, 69], [15 + ox, 76], [11 + ox, 76]], col, true);
+      bPoly(Tg, [[11 + ox, 75.5], [16.5 + ox, 75.5], [17 + ox, 79.2], [10.5 + ox, 79.2]], F, true);
+    } else {
+      bPoly(Tg, [[27 + ox, 29], [15 + ox, 33], [19 + ox, 46], [29 + ox, 46]], col, true);
+      bPoly(Tg, [[19 + ox, 45], [16 + ox, 58], [21 + ox, 58], [24 + ox, 46]], col, true);
+      bRect(Tg, 16 + ox, 58, 20 + ox, 70, col, true);
+      bPoly(Tg, [[16 + ox, 70], [20 + ox, 70], [22 + ox, 77], [18 + ox, 77]], col, true);
+      bPoly(Tg, [[16.5 + ox, 76], [22 + ox, 76], [22.5 + ox, 79.2], [16 + ox, 79.2]], F, true);
+    }
   }
-  function legsInto(Tg) { hindLeg(-4, Dk, Tg); frontLeg(-4, Dk, Tg); hindLeg(0, B, Tg); frontLeg(0, B, Tg); }
   // 遠脚（体の後ろ）
-  hindLeg(-4, Dk, T); frontLeg(-4, Dk, T);
-  hindLeg(-4, Dk, LM); frontLeg(-4, Dk, LM);
+  hindLeg(-3, Dk, T, false); frontLeg(-3, Dk, T, false);
+  hindLeg(-3, Dk, LM, false); frontLeg(-3, Dk, LM, false);
   // ---- 尾 ----
-  const tailLine = coat.mane === "short_tail" ? [[14, 26], [12, 34], [12, 44], [13, 50]] : [[14, 26], [12, 34], [11, 46], [12, 58], [13, 68], [14, 73]];
+  const tailLine = coat.mane === "short_tail" ? [[13, 24], [10, 32], [9, 42], [10, 48]] : [[13, 24], [9, 32], [8, 44], [9, 57], [11, 68], [13, 73]];
   const tailDense = catmull(tailLine, false, 5);
   tailDense.forEach(([x, y], i) => {
     const r = Math.max(1.1, 4.2 - i / 7);
@@ -10514,13 +10533,13 @@ function renderHorseHD(coat) {
   bPoly(T, sil, B, true);
   bPoly(BM, sil, [255, 255, 255, 255], false);
   // 耳
-  bPoly(T, [[84, 4], [87, 0], [89, 5]], Dk, true);
-  bPoly(BM, [[84, 4], [87, 0], [89, 5]], [255, 255, 255, 255], false);
-  bPoly(T, [[80, 5], [82, 0], [85, 4]], B, true);
-  bPoly(BM, [[80, 5], [82, 0], [85, 4]], [255, 255, 255, 255], false);
+  bPoly(T, [[82, 2], [86, -0.5], [87, 3]], Dk, true);
+  bPoly(BM, [[82, 2], [86, -0.5], [87, 3]], [255, 255, 255, 255], false);
+  bPoly(T, [[78, 2.5], [81, -0.5], [83, 2.5]], B, true);
+  bPoly(BM, [[78, 2.5], [81, -0.5], [83, 2.5]], [255, 255, 255, 255], false);
   // 近脚
-  hindLeg(0, B, T); frontLeg(0, B, T);
-  hindLeg(0, B, LM); frontLeg(0, B, LM);
+  hindLeg(0, B, T, true); frontLeg(0, B, T, true);
+  hindLeg(0, B, LM, true); frontLeg(0, B, LM, true);
   // ---- 陰影：縦の光と、3つの筋肉の塊 ----
   const checker = (x, y) => (x + y) % 2 === 0;
   const eq = (a, b) => a && a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
@@ -10529,7 +10548,7 @@ function renderHorseHD(coat) {
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
     if (rawGet(BM, x, y)) { if (topY[x] < 0) topY[x] = y; botY[x] = y; }
   }
-  const masses = [[58, 34, 11, 10], [40, 35, 19, 11], [21, 33, 11, 10]]; // 肩・胴・尻
+  const masses = [[56, 33, 11, 10], [39, 34, 19, 11], [21, 32, 11, 10]]; // 肩・胴・尻
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const cur = rawGet(T, x, y);
     if (!cur) continue;
@@ -10537,11 +10556,11 @@ function renderHorseHD(coat) {
     if (rawGet(BM, x, y) && eq(cur, B)) {
       const t = (y - topY[x]) / Math.max(1, botY[x] - topY[x]);
       let col = null;
-      if (t < 0.12) col = Hc;
-      else if (t < 0.22 && checker(x, y)) col = Hc;
-      if (t > 0.86) col = Dk;
-      else if (t > 0.66) col = Sc;
-      else if (t > 0.56 && checker(x, y)) col = Sc;
+      if (t < 0.14) col = Hc;
+      else if (t < 0.24 && checker(x, y)) col = Hc;
+      if (t > 0.82) col = Dk;
+      else if (t > 0.60) col = Sc;
+      else if (t > 0.50 && checker(x, y)) col = Sc;
       let best = 1e9, bvy = 0;
       for (const [cx, cy, rx, ry] of masses) {
         const n = ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2;
@@ -10549,13 +10568,23 @@ function renderHorseHD(coat) {
       }
       if (best < 1) {
         if (bvy < -0.3) { if (best < 0.5) col = Hc; else if (checker(x, y)) col = col || Hc; }
-        else if (bvy > 0.55) { if (best < 0.55) col = col === Hc ? B : Sc; else if (checker(x, y) && !col) col = Sc; }
+        else if (bvy > 0.4) { if (best < 0.5) col = col === Hc ? B : Sc; else if (checker(x, y) && !col) col = Sc; }
       }
       if (col) rawSet(T, x, y, col);
     } else if (rawGet(LM, x, y) && eq(cur, B)) {
       const depth = Math.max(0, Math.min(1, (ly - 54) / 24));
       if (depth > 0.2 && ((x * 7 + y * 13) % 10) / 10 < depth) rawSet(T, x, y, Sc);
     }
+  }
+  const sheen = mix(B, [255, 255, 255], 0.16);
+  // 艶の帯（胴の上を光が流れる）
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!rawGet(BM, x, y)) continue;
+    const cur = rawGet(T, x, y);
+    if (!eq(cur, B)) continue;
+    const lx = x / SS, ly = y / SS - 6;
+    if (lx > 26 && lx < 60 && ly > 26 && ly < 30) rawSet(T, x, y, sheen);
+    else if (lx > 26 && lx < 60 && ly >= 30 && ly < 32 && checker(x, y)) rawSet(T, x, y, sheen);
   }
   // ---- 模様・白斑 ----
   if (coat.pattern === "piebald") {
@@ -10568,31 +10597,30 @@ function renderHorseHD(coat) {
       if (bGet(BM, x, y)) { bSet(T, x, y, Hc, false); if (bGet(BM, x + 1, y)) bSet(T, x + 1, y, Hc, false); }
     }
   }
-  if (coat.marking === "star") bPoly(T, [[88, 6], [90, 7], [89, 9], [87, 8]], Wc, false);
-  if (coat.marking === "blaze") bPoly(T, [[91, 8], [93, 10], [94, 15], [92, 17], [90, 12]], Wc, false);
+  if (coat.marking === "star") bPoly(T, [[87, 3], [89, 4], [88, 6], [86, 5]], Wc, false);
+  if (coat.marking === "blaze") bPoly(T, [[91, 4.5], [93.5, 6.5], [94.5, 10.5], [92.5, 12.5], [90.5, 7.5]], Wc, false);
   if (coat.marking === "socks") {
-    for (const [x0, x1] of [[60, 63], [16, 20]]) {
+    for (const [x0, x1] of [[63, 66], [12, 16]]) {
       bRect(T, x0, 66, x1, 70, Wc, true);
       bRect(T, x0, 70, x1, 70, mix(Wc, Sc, 0.35), true);
     }
   }
   // ---- たてがみ（稜線に沿って垂れる） ----
-  const crest = catmull([[80, 4], [75, 8], [68, 14], [63, 19]], false, 5);
+  const crest = catmull([[79, 1.5], [71, 3.5], [63, 9], [56, 17]], false, 5);
   bLine(T, crest.map(([x, y]) => [x - 1, y - 0.5]), M, coat.mane === "long" ? 4 : 3.2, true);
   crest.forEach(([x, y], i) => {
     if (i % 4 === 2 && i < crest.length - 6) bLine(T, [[x - 0.5, y], [x - 1.6, y + (coat.mane === "long" ? 6 : 3.8)]], M, 1.3, true);
   });
-  bPoly(T, [[79, 2], [84, 1], [85, 6], [80, 7]], M, true); // 前髪
+  bPoly(T, [[77, 0.5], [82, 0], [83, 4], [78, 4.5]], M, true); // 前髪
   tailDense.forEach(([x, y], i) => { if (i % 3 === 0) bLine(T, [[x - 1, y - 2], [x, y + 3]], mm, 1, false); });
   // ---- 細部 ----
-  bEllipse(T, 87, 9.4, 89.4, 11, K, false);                 // 目
-  bSet(T, 88.4, 9.8, Wc, false);
-  bEllipse(T, 92.4, 14.6, 93.6, 16, K, false);              // 鼻の穴
-  bLine(T, [[90, 19], [93.5, 17.8]], K, 0.8, false);        // 口
-  bLine(T, catmull([[80, 15], [84, 18], [88, 19.4]], false, 4), mix(B, Sc, 0.55), 0.8, false); // 顎の溝
-  bLine(T, catmull([[58, 29], [56, 37], [57, 44]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 肩の溝
-  bLine(T, catmull([[25, 31], [21, 38], [20, 45]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 腿の溝
-  bLine(T, catmull([[76, 15], [71, 24], [67, 33]], false, 4), mix(B, Sc, 0.4), 0.8, false);    // 首の溝
+  bEllipse(T, 87.5, 6.2, 89.3, 7.8, K, false);                 // 目
+  bSet(T, 88.8, 6.8, Wc, false);
+  bEllipse(T, 93.8, 11.2, 95, 12.6, K, false);              // 鼻の穴
+  bLine(T, [[88.5, 16.8], [92, 16]], K, 0.8, false);        // 口
+  bLine(T, catmull([[55, 25], [53, 33], [54, 41]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 肩の溝
+  bLine(T, catmull([[24, 28], [20, 35], [19, 42]], false, 4), mix(B, Sc, 0.5), 0.9, false);    // 腿の溝
+  bLine(T, catmull([[72, 10], [66, 18], [62, 27]], false, 4), mix(B, Sc, 0.4), 0.8, false);    // 首の溝
   // ---- 仕上げ：穴と内側ノイズの掃除（構造と細部は保護） ----
   const protect = (c) => eq(c, K) || eq(c, Wc) || eq(c, M) || eq(c, mm);
   for (let round = 0; round < 2; round++) {
