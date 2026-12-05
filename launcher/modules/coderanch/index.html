@@ -63,6 +63,389 @@ window.CR_PALETTES = {"attr_dark": {"B": "#4a3566", "D": "#38284e", "E": "#08040
 const CR_TRACE = {"oy": 16, "rows": [[], [[84, 84], [87, 87]], [[83, 87]], [[81, 86]], [[76, 87]], [[70, 87]], [[66, 88]], [[16, 23], [62, 88]], [[12, 27], [58, 89]], [[11, 31], [47, 90]], [[9, 34], [45, 90]], [[8, 90]], [[7, 91]], [[6, 91]], [[5, 92]], [[5, 92]], [[4, 77], [81, 93]], [[4, 75], [82, 93]], [[4, 74], [83, 94]], [[3, 73], [84, 94]], [[3, 71], [88, 94]], [[3, 70], [90, 93]], [[3, 69], [90, 93]], [[3, 68]], [[2, 66]], [[2, 66]], [[2, 65]], [[2, 65]], [[2, 21], [23, 64]], [[2, 20], [25, 64]], [[2, 20], [26, 63]], [[2, 19], [28, 63]], [[2, 19], [30, 63]], [[2, 18], [32, 62]], [[2, 18], [36, 61]], [[2, 17], [42, 60]], [[2, 17], [50, 59]], [[2, 17], [50, 59]], [[2, 17], [50, 58]], [[2, 16], [50, 58]], [[2, 16], [50, 58]], [[1, 16], [50, 57]], [[1, 15], [49, 57]], [[1, 15], [49, 57]], [[1, 15], [49, 56]], [[1, 15], [49, 56]], [[1, 14], [49, 56]], [[1, 14], [49, 56]], [[1, 14], [49, 55]], [[1, 14], [48, 55]], [[1, 9], [11, 14], [49, 55]], [[1, 9], [11, 14], [49, 55]], [[2, 3], [5, 9], [11, 14], [48, 55]], [[3, 3], [6, 9], [11, 14], [48, 50], [52, 54]], [[6, 9], [11, 14], [48, 50], [52, 54]], [[6, 9], [12, 14], [48, 50], [52, 54]], [[6, 9], [12, 14], [47, 49], [52, 54]], [[6, 9], [12, 14], [47, 49], [52, 54]], [[6, 9], [12, 15], [47, 49], [52, 54]], [[6, 9], [12, 15], [47, 49], [52, 54]], [[6, 9], [12, 15], [46, 49], [52, 54]], [[6, 9], [13, 15], [46, 49], [52, 54]], [[6, 9], [13, 15], [47, 49], [52, 54]], [[7, 9], [13, 16], [47, 49], [52, 54]], [[7, 9], [14, 16], [48, 49], [53, 55]], [[8, 9], [15, 17], [48, 50], [53, 55]], [[8, 10], [15, 18], [48, 50], [54, 56]], [[8, 11], [15, 19], [47, 51], [54, 57]], [[7, 12], [15, 19], [48, 52], [54, 58]], [[7, 12], [54, 58]]]};
 </script>
 <script>
+const CR_HORSES = [{"name": "サイレンススズカ", "sex": "牡", "coat": "鹿毛", "sire": "サンデーサイレンス", "dam": "ワキア", "system": "サンデーサイレンス系", "style": "逃げ", "growth": "普早", "surface": "芝", "center": 1800, "min": 1400, "max": 2200, "caps": {"speed": 97, "stamina": 84, "power": 88, "burst": 96, "guts": 90, "health": 82, "flex": 85, "spirit": 78, "wisdom": 84}, "factors": ["スピード", "瞬発", "芝"], "starter": true, "tenno": true}, {"name": "ステイゴールド", "sex": "牡", "coat": "黒鹿毛", "sire": "サンデーサイレンス", "dam": "ゴールデンサッシュ", "system": "サンデーサイレンス系", "style": "差し", "growth": "晩成", "surface": "芝", "center": 2400, "min": 2000, "max": 3200, "caps": {"speed": 88, "stamina": 95, "power": 85, "burst": 90, "guts": 97, "health": 92, "flex": 82, "spirit": 88, "wisdom": 90}, "factors": ["スタミナ", "根性", "芝"], "starter": false, "tenno": true}, {"name": "オフサイドトラップ", "sex": "牡", "coat": "鹿毛", "sire": "トニービン", "dam": "トウコウキャロル", "system": "グレイソヴリン系", "style": "先行", "growth": "普遅", "surface": "芝", "center": 2000, "min": 1800, "max": 2500, "caps": {"speed": 90, "stamina": 88, "power": 84, "burst": 89, "guts": 93, "health": 80, "flex": 84, "spirit": 85, "wisdom": 88}, "factors": ["根性", "芝"], "starter": false, "tenno": true}, {"name": "エアグルーヴ", "sex": "牝", "coat": "鹿毛", "sire": "トニービン", "dam": "ダイナカール", "system": "グレイソヴリン系", "style": "先行", "growth": "普早", "surface": "芝", "center": 2000, "min": 1600, "max": 2400, "caps": {"speed": 93, "stamina": 90, "power": 86, "burst": 92, "guts": 91, "health": 88, "flex": 90, "spirit": 86, "wisdom": 89}, "factors": ["スピード", "瞬発", "芝"], "starter": true, "tenno": true}, {"name": "メジロブライト", "sex": "牡", "coat": "鹿毛", "sire": "メジロライアン", "dam": "レールデュタン", "system": "ダンジグ系", "style": "差し", "growth": "普遅", "surface": "芝", "center": 2500, "min": 2000, "max": 3200, "caps": {"speed": 87, "stamina": 96, "power": 83, "burst": 88, "guts": 92, "health": 90, "flex": 80, "spirit": 84, "wisdom": 87}, "factors": ["スタミナ", "芝"], "starter": false, "tenno": true}, {"name": "トウカイテイオー", "sex": "牡", "coat": "鹿毛", "sire": "シンボリルドルフ", "dam": "トウカイローマン", "system": "パーソロン系", "style": "先行", "growth": "普早", "surface": "芝", "center": 2000, "min": 1600, "max": 2400, "caps": {"speed": 94, "stamina": 89, "power": 90, "burst": 93, "guts": 95, "health": 76, "flex": 88, "spirit": 90, "wisdom": 88}, "factors": ["スピード", "根性", "芝"], "starter": true, "tenno": false}, {"name": "メジロマックイーン", "sex": "牡", "coat": "芦毛", "sire": "メジロティターン", "dam": "メジロオーロラ", "system": "パーソロン系", "style": "先行", "growth": "普遅", "surface": "芝", "center": 3000, "min": 2500, "max": 3200, "caps": {"speed": 85, "stamina": 98, "power": 87, "burst": 84, "guts": 94, "health": 91, "flex": 79, "spirit": 92, "wisdom": 90}, "factors": ["スタミナ", "根性"], "starter": false, "tenno": false}, {"name": "ナリタブライアン", "sex": "牡", "coat": "黒鹿毛", "sire": "ブライアンズタイム", "dam": "パシフィカス", "system": "ロベルト系", "style": "差し", "growth": "普早", "surface": "芝", "center": 2400, "min": 2000, "max": 3000, "caps": {"speed": 95, "stamina": 94, "power": 93, "burst": 91, "guts": 96, "health": 84, "flex": 83, "spirit": 82, "wisdom": 85}, "factors": ["スピード", "パワー", "スタミナ", "芝"], "starter": true, "tenno": false}, {"name": "マヤノトップガン", "sex": "牡", "coat": "栗毛", "sire": "ブライアンズタイム", "dam": "アルプミープリーズ", "system": "ロベルト系", "style": "先行", "growth": "晩成", "surface": "芝", "center": 2500, "min": 1600, "max": 3200, "caps": {"speed": 92, "stamina": 96, "power": 89, "burst": 87, "guts": 93, "health": 88, "flex": 86, "spirit": 80, "wisdom": 83}, "factors": ["スタミナ", "スピード"], "starter": false, "tenno": false}, {"name": "サクラバクシンオー", "sex": "牡", "coat": "鹿毛", "sire": "サクラユタカオー", "dam": "サクラハゴロモ", "system": "テスコボーイ系", "style": "先行", "growth": "早熟", "surface": "芝", "center": 1200, "min": 1000, "max": 1400, "caps": {"speed": 98, "stamina": 72, "power": 88, "burst": 95, "guts": 88, "health": 86, "flex": 84, "spirit": 83, "wisdom": 82}, "factors": ["スピード", "瞬発", "早熟"], "starter": false, "tenno": false}, {"name": "ヒシアマゾン", "sex": "牝", "coat": "黒鹿毛", "sire": "シアトリカル", "dam": "ケイティーズ", "system": "ダンジグ系", "style": "差し", "growth": "普早", "surface": "芝", "center": 2000, "min": 1600, "max": 2400, "caps": {"speed": 91, "stamina": 88, "power": 85, "burst": 93, "guts": 90, "health": 87, "flex": 89, "spirit": 85, "wisdom": 86}, "factors": ["瞬発", "芝"], "starter": false, "tenno": false}, {"name": "エルコンドルパサー", "sex": "牡", "coat": "黒鹿毛", "sire": "キングマンボ", "dam": "サドラーズギャル", "system": "キングマンボ系", "style": "先行", "growth": "普早", "surface": "芝", "center": 1800, "min": 1600, "max": 2400, "caps": {"speed": 96, "stamina": 90, "power": 91, "burst": 94, "guts": 92, "health": 89, "flex": 87, "spirit": 87, "wisdom": 90}, "factors": ["スピード", "瞬発", "芝"], "starter": true, "tenno": false}, {"name": "スペシャルウィーク", "sex": "牡", "coat": "黒鹿毛", "sire": "サンデーサイレンス", "dam": "キャンペンガール", "system": "サンデーサイレンス系", "style": "差し", "growth": "普遅", "surface": "芝", "center": 2400, "min": 2000, "max": 3200, "caps": {"speed": 93, "stamina": 95, "power": 90, "burst": 92, "guts": 94, "health": 88, "flex": 85, "spirit": 89, "wisdom": 91}, "factors": ["スタミナ", "根性", "芝"], "starter": false, "tenno": false}, {"name": "タイキシャトル", "sex": "牡", "coat": "栗毛", "sire": "デヴィルズバッグ", "dam": "ウェルシュマフィン", "system": "サンデーサイレンス系", "style": "先行", "growth": "早熟", "surface": "芝", "center": 1600, "min": 1400, "max": 1800, "caps": {"speed": 97, "stamina": 80, "power": 92, "burst": 94, "guts": 89, "health": 85, "flex": 83, "spirit": 84, "wisdom": 83}, "factors": ["スピード", "パワー"], "starter": false, "tenno": false}, {"name": "オグリキャップ", "sex": "牡", "coat": "芦毛", "sire": "ダンシングキャップ", "dam": "ホワイトナルビー", "system": "ミスタープロスペクター系", "style": "先行", "growth": "普早", "surface": "芝・ダート", "center": 1800, "min": 1600, "max": 2500, "caps": {"speed": 92, "stamina": 88, "power": 94, "burst": 88, "guts": 97, "health": 90, "flex": 81, "spirit": 93, "wisdom": 86}, "factors": ["根性", "パワー"], "starter": false, "tenno": false}];
+const CR_JOCKEYS = [{"name": "武豊", "aff": ["先行", "差し"], "course": "東京", "big": 97, "tactics": 96, "training": 88}, {"name": "岡部幸雄", "aff": ["差し"], "course": "中山", "big": 90, "tactics": 93, "training": 90}, {"name": "河内洋", "aff": ["先行"], "course": "阪神", "big": 88, "tactics": 90, "training": 92}, {"name": "田原成貴", "aff": ["逃げ", "先行"], "course": "東京", "big": 91, "tactics": 89, "training": 85}, {"name": "柴田政人", "aff": ["差し"], "course": "中山", "big": 85, "tactics": 87, "training": 88}, {"name": "的場均", "aff": ["先行"], "course": "東京", "big": 84, "tactics": 86, "training": 84}, {"name": "横山典弘", "aff": ["逃げ"], "course": "中山", "big": 89, "tactics": 85, "training": 82}, {"name": "蛯名正義", "aff": ["差し"], "course": "東京", "big": 86, "tactics": 84, "training": 90}, {"name": "後藤浩輝", "aff": ["先行"], "course": "中山", "big": 82, "tactics": 83, "training": 86}, {"name": "南井克巳", "aff": ["差し"], "course": "阪神", "big": 87, "tactics": 88, "training": 91}];
+</script>
+<script>
+const CR_FANFARES = [{"id": "kanto-g1", "label": "G1（東京・中山）", "detail": "すぎやまこういち作曲", "beatSec": 0.5217391304347826, "lead": [[74, 1], [0, 0.5], [74, 0.25], [74, 0.25], [74, 1], [0, 0.5], [74, 0.25], [74, 0.25], [77, 2], [0, 1], [76, 0.3333333333333333], [72, 0.3333333333333333], [67, 0.3333333333333333], [77, 2], [0, 1], [76, 0.3333333333333333], [72, 0.3333333333333333], [67, 0.3333333333333333], [74, 2], [0, 1], [67, 0.75], [67, 0.25], [74, 1], [77, 1], [76, 1], [72, 1], [67, 1], [74, 2], [74, 1], [77, 1], [76, 1], [81, 1], [77, 1], [79, 2], [0, 1], [79, 0.3333333333333333], [79, 0.3333333333333333], [79, 0.3333333333333333], [79, 4]], "harmony": [[74, 1], [0, 0.5], [74, 0.25], [74, 0.25], [74, 1], [0, 0.5], [74, 0.25], [74, 0.25], [74, 2], [0, 1], [72, 0.3333333333333333], [69, 0.3333333333333333], [64, 0.3333333333333333], [74, 2], [0, 1], [72, 0.3333333333333333], [69, 0.3333333333333333], [64, 0.3333333333333333], [70, 2], [0, 1], [64, 0.75], [64, 0.25], [70, 1], [74, 1], [72, 1], [69, 1], [64, 1], [70, 2], [70, 1], [74, 1], [72, 1], [78, 1], [74, 1], [76, 2], [0, 1], [76, 0.3333333333333333], [76, 0.3333333333333333], [76, 0.3333333333333333], [76, 4]], "counter": [[0, 4], [0, 4], [0, 4], [0, 4], [55, 2], [60, 2], [60, 2], [55, 0.5], [57, 0.5], [58, 0.5], [60, 0.5], [55, 2], [60, 2], [67, 0.5], [65, 0.5], [63, 0.5], [62, 0.5], [60, 0.5], [58, 0.5], [57, 0.5], [55, 0.5], [0, 4]], "stabs": [{"at": 7, "notes": [55, 58, 62]}, {"at": 7.333333333333333, "notes": [55, 58, 62]}, {"at": 7.666666666666667, "notes": [55, 58, 62]}, {"at": 11, "notes": [55, 58, 62]}, {"at": 11.333333333333334, "notes": [55, 58, 62]}, {"at": 11.666666666666666, "notes": [55, 58, 62]}, {"at": 13, "notes": [55, 58, 62]}, {"at": 13.333333333333334, "notes": [55, 58, 62]}, {"at": 13.666666666666666, "notes": [55, 58, 62]}], "bass": [[43, 4], [43, 4], [43, 4], [43, 4], [43, 2], [48, 2], [48, 2], [43, 2], [43, 4], [43, 4], [43, 4]]}, {"id": "kansai-g1", "label": "G1（京都・阪神・中京）", "detail": "宮川泰作曲", "beatSec": 0.46, "lead": [[63, 0.3333333333333333], [67, 0.3333333333333333], [70, 0.3333333333333333], [0, 0.34], [63, 0.3333333333333333], [67, 0.3333333333333333], [70, 0.3333333333333333], [0, 0.34], [65, 0.3333333333333333], [68, 0.3333333333333333], [72, 0.3333333333333333], [75, 1], [63, 0.3333333333333333], [67, 0.3333333333333333], [70, 0.3333333333333333], [0, 0.34], [65, 0.3333333333333333], [68, 0.3333333333333333], [72, 0.3333333333333333], [0, 0.34], [70, 0.5], [70, 0.5], [70, 0.5], [70, 0.5], [68, 1], [0, 1], [70, 1.5], [68, 0.5], [67, 1], [65, 1], [70, 1.5], [68, 0.5], [67, 0.5], [65, 0.5], [63, 1], [75, 3]], "bass": [[51, 4], [51, 4], [58, 4], [51, 4], [51, 4]]}, {"id": "kanto-g23", "label": "重賞 GII・GIII（東京・中山）", "detail": "すぎやまこういち作曲", "beatSec": 0.44, "lead": [[75, 0.3333333333333333], [75, 0.3333333333333333], [75, 0.3333333333333333], [75, 0.3333333333333333], [75, 0.3333333333333333], [75, 0.3333333333333333], [0, 0.5], [70, 0.3333333333333333], [70, 0.3333333333333333], [70, 0.3333333333333333], [0, 0.5], [75, 0.3333333333333333], [75, 0.3333333333333333], [75, 0.3333333333333333], [77, 0.3333333333333333], [77, 0.3333333333333333], [77, 0.3333333333333333], [0, 0.5], [75, 1], [77, 0.75], [77, 0.25], [77, 0.75], [77, 0.25], [75, 1], [0, 1], [79, 2], [82, 2], [75, 0.3333333333333333], [77, 0.3333333333333333], [79, 0.3333333333333333], [82, 0.3333333333333333], [84, 0.3333333333333333], [86, 0.3333333333333333], [87, 2.5]], "bass": [[51, 4], [51, 4], [58, 4], [51, 6]]}, {"id": "kansai-g23", "label": "重賞 GII・GIII（京都・阪神）", "detail": "宮川泰作曲", "beatSec": 0.44, "lead": [[70, 0.3333333333333333], [70, 0.3333333333333333], [70, 0.3333333333333333], [70, 1.67], [69, 0.5], [70, 1.5], [0, 0.5], [70, 0.3333333333333333], [70, 0.3333333333333333], [70, 0.3333333333333333], [70, 1.67], [72, 0.5], [74, 1.5], [0, 0.5], [74, 0.3333333333333333], [74, 0.3333333333333333], [74, 0.3333333333333333], [74, 1.67], [73, 0.5], [74, 1.5], [0, 0.5], [77, 0.3333333333333333], [77, 0.3333333333333333], [77, 0.3333333333333333], [79, 0.3333333333333333], [79, 0.3333333333333333], [79, 0.3333333333333333], [82, 2.5]], "bass": [[58, 4], [58, 4], [65, 4], [58, 4]]}];
+const CR_COMMENTARY = {"phases": {"corner": {"leader_holding": ["最終コーナーを回っても先頭は{先頭}、手応えはまだ十分だ。", "{先頭}がリードを保ったまま直線へ向かう！", "先頭{先頭}、後続を引き連れてコーナーを回った。"], "pack_closing": ["後続が一斉に迫ってきた！ 先頭との差が詰まっていく。", "馬群が凝縮していく。{先頭}の背中が近くなってきた。", "最終コーナーで隊列が崩れ始めた。各馬、進路を探している。"], "wide_swing": ["{自馬}は大外を回って直線へ！", "{自馬}、外に持ち出してスパートの態勢に入った。", "コーナーで大きく外を回した{自馬}、距離のロスを脚で取り返せるか。"]}, "early": {"contested": ["先行争いが激しい！ ハナを叩き合っている。", "{先頭}と{2番手}、譲らず並んで引っ張っていく。", "前に行きたい馬が多く、序盤から速い流れになっている。"], "runaway": ["{先頭}が大きく飛ばしていく、大逃げの形だ！", "{先頭}が後続を離して一人旅。これはペースが読みにくい。", "思い切って行った{先頭}、後続を大きく引き離した。"], "settled": ["隊列が決まった。先頭は{先頭}、続いて{2番手}。", "{先頭}がハナに立ち、レースは落ち着いた流れに入る。", "各馬が収まるべき所に収まった。ここからが本当の駆け引き。"]}, "finish": {"clear": ["そのまま押し切った！ 文句のない勝ち方だ。", "後続を寄せつけずゴールイン。完勝と言っていい。", "最後まで脚色は衰えなかった。そのまま駆け抜けた！"], "desperate": ["際どい！ 最後の最後まで分からない勝負だった。", "あと少しで届いたか、届かなかったか。息をのむ決着だ。", "ゴール板の前で順位が入れ替わる、大接戦になった。"], "photo": ["ほとんど同時のゴール！ 判定を待つしかない。", "どちらが前に出たか、肉眼では判別できない接戦だ！", "ゴール前、両者一歩も引かないまま飛び込んだ！"]}, "middle": {"move": ["{追う馬}が動き出した！ 早めに進出を開始する。", "ここで{追う馬}が外からまくっていく！", "中団から{追う馬}が位置を上げてきた。早めの仕掛けだ。"], "pace_fast": ["速いペースで流れている。前の馬群は苦しくなってきた。", "ハイペースのまま向正面へ。スタミナの差が出る展開だ。", "この流れ、後ろで脚を溜めた馬に味方しそうだ。"], "pace_slow": ["ペースは落ち着いている。各馬、脚を溜めながらの道中。", "緩やかな流れ。仕掛けのタイミングが勝負を分ける。", "誰も無理に動かない。静かな中盤戦になった。"]}, "result": {"favorite": ["人気に応えた{勝ち馬}。力どおりの結果となった。", "{勝ち馬}、期待どおりの走りで格の違いを見せた。", "本命{勝ち馬}がきっちり勝ち切った。"], "upset": ["伏兵{勝ち馬}がやってのけた。誰も予想しなかった勝ち方だ。", "人気薄の{勝ち馬}が金星。この一戦は長く語られるだろう。", "{勝ち馬}が大仕事をした。牧場に大きな勲章を持ち帰る。"], "winner_close": ["差し切った！ {勝ち馬}、直線の脚は見事だった。", "中団で脚を溜めた{勝ち馬}が、最後に全部を差し切った。", "{勝ち馬}の末脚が決まった。展開も味方した勝ち星だ。"], "winner_come": ["最後方から{勝ち馬}が全部飲み込んだ！ 豪快な追い込みだ。", "{勝ち馬}、信じられない脚で追い込んできた。これが底力だ。", "大外一気。{勝ち馬}の追い込みが炸裂した一戦になった。"], "winner_front": ["逃げた{勝ち馬}が、そのまま逃げ切った。作戦勝ちの一戦。", "{勝ち馬}、スタートからゴールまで先頭を譲らなかった。", "行った行ったの競馬。{勝ち馬}の逃げ切り勝ちだ。"], "winner_stalk": ["好位から抜け出した{勝ち馬}、危なげのないレース運びだった。", "{勝ち馬}は終始いい位置を取り、直線で抜け出した。", "先行した{勝ち馬}が押し切った。騎手の判断も光った一戦。"]}, "start": {"even_break": ["各馬、揃ったスタート。", "スタートはほぼ互角、全馬が一斉に飛び出した。", "まずまずのスタート、隊列が形作られていく。"], "good_break": ["{自馬}、好スタートを決めた！", "{自馬}はスッとゲートを出た。", "好発！ {自馬}がいいダッシュを見せる。"], "slow_start": ["{自馬}、少し出遅れたか。", "{自馬}はスタートで後手を踏んだ。", "ゲートで立ち遅れた{自馬}、序盤から追う形になった。"]}, "stretch": {"duel": ["{先頭}と{追う馬}の叩き合いだ！ どちらも譲らない！", "二頭のマッチレースになった！ 観客の声援が高まる。", "並んだ！ {先頭}と{追う馬}、壮絶な競り合いが続く。"], "holding_on": ["{先頭}が粘る、粘る！ 後続の足音が迫っている。", "先頭{先頭}は苦しいが、まだ捕まらない。", "残り少ない距離、{先頭}が懸命にリードを守っている。"], "late_charge": ["大外から{追う馬}が凄い脚で追い込んでくる！", "{追う馬}の末脚が炸裂した！ 一気に前へ迫る。", "後方から{追う馬}、矢のような伸びで馬群を割ってきた！"], "pull_away": ["{先頭}が突き抜けた！ 後続を一気に引き離す！", "直線で{先頭}がスパート、一頭だけ脚色が違う！", "ここで{先頭}が後ろを突き放した。強い勝ち方だ。"]}}, "margin": {"clear": "大差", "half": "半馬身", "neck": "クビ差", "nose": "ハナ差", "one": "1馬身", "one_half": "1馬身半", "three": "3馬身", "two": "2馬身"}};
+</script>
+<script>
+/* ファンファーレ合成（競馬部の実装） */
+"use strict";
+/*
+ * コードステークス ファンファーレ合成器（v4：裏を足す）。
+ *
+ * 出所は競馬部（旧競馬パネル space-2 の Game.tsx）の実装。v1 はその写し。
+ * v2 は代表の指示（2026-12-05「音数は増やしてもいいよ。ポケモンBW並みに」）で、
+ * v3 は同日の追加指示「まだあつくしてもいいよ」で、合奏の重ねをさらに足した。
+ * v4 は同日の指摘「裏の音が足りない」を受けたもの。和声や対旋律の譜面が無い3曲では
+ * 裏がベースとパッドだけになっていた。曲自身の音の集合から音階を推定し、主旋律の
+ * 3度下の和声と、休符の穴を埋める応答の和音を、譜面から導いて足した。新しい旋律は
+ * 作っていない（導出の規則は決定的で、同じ譜面からは同じ裏が必ず出る）。
+ * 楽譜データはそのままに、合成の層を DS 級（最大16声のハードウェア）に寄せた。
+ * 増やし方は音色の重ねと残響だけで、新しい旋律やリズムは足していない
+ * （パッドはベースの根音から取る根音＋5度＋オクターブだけ、キックはベースの
+ * 音の頭にだけ置く）。
+ *
+ * 層の構成：
+ *   主旋律＝矩形28%＋鋸波＋デチューンした矩形（コーラス）＋正弦の胴＋オクターブ上のきらめき
+ *   和声＝矩形50%＋三角波／対旋律＝三角波＋正弦
+ *   ベース＝三角波＋正弦サブ＋柔らかい矩形／キック＝ベースの音頭に正弦の音程落下
+ *   パッド＝根音＋5度＋オクターブ（三角波、ゆっくり立ち上がる）
+ *   打点＝和音のスタッカート＋ノイズ（スネア）／締めのシンバルのうねり
+ *   残響＝拍に同期したフィードバック・ディレイ（付点8分）
+ * 最後に全体のピークを測って正規化する（重ねても割れないように）。
+ *
+ * 演奏方式は v1 と同じ：WAV（16bit PCM、44.1kHz、ステレオ）を合成して
+ * <audio> のメディア再生で鳴らす。Web Audio は使わない（iPhone WebView では
+ * サイレントスイッチに消されるため、競馬部の実測に基づく）。
+ */
+const SAMPLE_RATE = 44100;
+const TAIL_SEC = 0.3;
+
+function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function seqBeats(seq) { return seq.reduce((a, p) => a + p[1], 0); }
+
+function fanfareSeconds(f) {
+  const parts = [seqBeats(f.lead), seqBeats(f.bass)];
+  if (f.harmony) parts.push(seqBeats(f.harmony));
+  if (f.counter) parts.push(seqBeats(f.counter));
+  return Math.max.apply(null, parts) * f.beatSec + TAIL_SEC;
+}
+
+function waveSample(kind, phase) {
+  switch (kind) {
+    case "square28": return phase < 0.28 ? 1 : -1;
+    case "square50": return phase < 0.5 ? 1 : -1;
+    case "triangle": return 2 * Math.abs(2 * (phase - Math.floor(phase + 0.5))) - 1;
+    case "sine": return Math.sin(2 * Math.PI * phase);
+    case "saw": return 2 * (phase - Math.floor(phase + 0.5));
+  }
+  return 0;
+}
+
+/* 金管らしい包絡：速い立ち上がり、少し落ち着き、長音にはビブラートがかかる */
+function noteEnv(i, count, attackSec) {
+  const attack = Math.floor((attackSec || 0.008) * SAMPLE_RATE);
+  const release = Math.min(count, Math.floor(0.05 * SAMPLE_RATE));
+  let env = 1;
+  if (i < attack) env = i / attack;
+  else if (i < attack + Math.floor(0.06 * SAMPLE_RATE)) env = 1 - 0.12 * ((i - attack) / Math.floor(0.06 * SAMPLE_RATE));
+  else env = 0.88;
+  if (i >= count - release) env *= (count - i) / release;
+  return env;
+}
+
+/* 曲の音の集合（音高クラス）から音階を引き、音階の中で steps 段だけ下／上の音を返す。
+   裏の導出（3度下の和声、パッドの3度）に使う。 */
+function scaleTone(midi, steps, pcs) {
+  const tones = [];
+  for (let m = midi - 36; m <= midi + 36; m++) if (pcs.has(((m % 12) + 12) % 12)) tones.push(m);
+  const idx = tones.indexOf(midi);
+  if (idx < 0) return midi;
+  const t = tones[idx + steps];
+  return t === undefined ? midi : t;
+}
+function tunePitchClasses(f) {
+  const pcs = new Set();
+  for (const seq of [f.lead, f.bass, f.harmony || [], f.counter || []]) {
+    for (const pair of seq) if (pair[0] > 0) pcs.add(((pair[0] % 12) + 12) % 12);
+  }
+  return pcs;
+}
+/* その拍で鳴っているベースの根音（無ければ0） */
+function bassNoteAt(f, beat) {
+  let pos = 0;
+  for (const pair of f.bass) {
+    if (beat >= pos && beat < pos + pair[1]) return pair[0];
+    pos += pair[1];
+  }
+  return 0;
+}
+
+function renderFanfareWav(f) {
+  const total = Math.ceil(fanfareSeconds(f) * SAMPLE_RATE);
+  const mixL = new Float32Array(total);
+  const mixR = new Float32Array(total);
+  const addTone = (startBeat, beats, midi, wave, amp, pan, opt) => {
+    if (midi <= 0 || beats <= 0) return;
+    opt = opt || {};
+    const detune = opt.detuneCents ? Math.pow(2, opt.detuneCents / 1200) : 1;
+    const freq = midiHz(midi) * detune;
+    const start = Math.floor(startBeat * f.beatSec * SAMPLE_RATE);
+    const count = Math.floor(beats * f.beatSec * SAMPLE_RATE);
+    const gainL = amp * (pan > 0 ? 1 - pan * 0.6 : 1);
+    const gainR = amp * (pan < 0 ? 1 + pan * 0.6 : 1);
+    const vib = opt.vibrato && count > Math.floor(0.35 * SAMPLE_RATE);
+    for (let i = 0; i < count; i++) {
+      const idx = start + i;
+      if (idx >= total) break;
+      let ph = (i / SAMPLE_RATE) * freq;
+      if (opt.swell && count > Math.floor(f.beatSec * SAMPLE_RATE)) {
+        /* 1拍を超える音は、頭の4割で 0.72→1 へふくらむ（金管の合奏の呼吸） */
+        const sw = 0.72 + 0.28 * Math.min(1, i / (count * 0.45));
+        mixL[idx] += 0; // 位置合わせ（実際の増幅は下の s 側で掛ける）
+        var swellGain = sw;
+      }
+      if (vib) {
+        /* 0.25秒後から効き始めるビブラート（5.2Hz、深さは半音の約4割） */
+        const t = i / SAMPLE_RATE;
+        const depth = 0.006 * Math.min(1, Math.max(0, (t - 0.25) / 0.3));
+        ph += depth * Math.sin(2 * Math.PI * 5.2 * t) * freq / SAMPLE_RATE * SAMPLE_RATE / freq * 0.16;
+      }
+      const s = waveSample(wave, ph % 1) * noteEnv(i, count, opt.attackSec) * (typeof swellGain !== "undefined" ? swellGain : 1);
+      mixL[idx] += s * gainL;
+      mixR[idx] += s * gainR;
+    }
+  };
+  const addSeq = (seq, wave, amp, pan, transpose, opt) => {
+    let beatPos = 0;
+    for (const pair of seq) {
+      addTone(beatPos, pair[1], pair[0] + (transpose || 0), wave, amp, pan, opt);
+      beatPos += pair[1];
+    }
+  };
+  let noiseSeed = 22222;
+  const noiseNext = () => {
+    noiseSeed = (noiseSeed * 1103515245 + 12345) & 0x7fffffff;
+    return (noiseSeed / 0x40000000) * 2 - 1;
+  };
+  const addNoise = (startBeat, sec, amp, decayPow) => {
+    const start = Math.floor(startBeat * f.beatSec * SAMPLE_RATE);
+    const count = Math.floor(sec * SAMPLE_RATE);
+    for (let i = 0; i < count; i++) {
+      const idx = start + i;
+      if (idx >= total) break;
+      const env = Math.pow(1 - i / count, decayPow);
+      const s = noiseNext() * amp * env;
+      mixL[idx] += s;
+      mixR[idx] += s;
+    }
+  };
+  /* キック：ベースの音の頭に、正弦波の音程を落とす打撃を薄く重ねる */
+  const addKick = (startBeat, amp) => {
+    const start = Math.floor(startBeat * f.beatSec * SAMPLE_RATE);
+    const count = Math.floor(0.1 * SAMPLE_RATE);
+    for (let i = 0; i < count; i++) {
+      const idx = start + i;
+      if (idx >= total) break;
+      const t = i / SAMPLE_RATE;
+      const freq = 52 + 105 * Math.exp(-t * 38);
+      const env = Math.exp(-t * 26);
+      const s = Math.sin(2 * Math.PI * freq * t) * amp * env;
+      mixL[idx] += s;
+      mixR[idx] += s;
+    }
+  };
+
+  /* 主旋律：7層（矩形＋鋸波＋デチューン両側＋正弦の胴＋オクターブ上下） */
+  addSeq(f.lead, "square28", 0.19, -0.08, 0, { vibrato: true, swell: true });
+  addSeq(f.lead, "saw", 0.065, -0.08);
+  addSeq(f.lead, "square28", 0.1, -0.02, 0, { detuneCents: 6, vibrato: true, swell: true });
+  addSeq(f.lead, "square28", 0.09, -0.14, 0, { detuneCents: -7, vibrato: true });
+  addSeq(f.lead, "sine", 0.085, -0.08);
+  addSeq(f.lead, "square50", 0.04, -0.05, 12);
+  addSeq(f.lead, "triangle", 0.07, -0.1, -12);
+  /* 和声：2層。無い曲はオクターブ下の影を厚くする */
+  if (f.harmony) {
+    addSeq(f.harmony, "square50", 0.11, 0.3);
+    addSeq(f.harmony, "square50", 0.07, 0.36, 0, { detuneCents: 5 });
+    addSeq(f.harmony, "triangle", 0.085, 0.34);
+    addSeq(f.harmony, "triangle", 0.05, 0.28, -12);
+  } else {
+    /* 譜面に和声が無い曲：主旋律の3度下（音階の中）を導出して裏に入れる */
+    const pcs0 = tunePitchClasses(f);
+    const derived = f.lead.map((pair) => [pair[0] > 0 ? scaleTone(pair[0], -2, pcs0) : 0, pair[1]]);
+    addSeq(derived, "square50", 0.075, 0.3);
+    addSeq(derived, "triangle", 0.06, 0.34);
+    addSeq(f.lead, "square50", 0.06, 0.18, -12);
+    addSeq(f.lead, "triangle", 0.045, 0.22, -12);
+    addSeq(f.lead, "sine", 0.035, 0.26, -12);
+  }
+  /* 対旋律：2層 */
+  if (f.counter) {
+    addSeq(f.counter, "triangle", 0.15, -0.3);
+    addSeq(f.counter, "sine", 0.075, -0.34);
+    addSeq(f.counter, "sine", 0.04, -0.26, 12);
+  } else {
+    /* 対旋律が無い曲：主旋律の休符の穴に、その拍の根音の和音で応える */
+    let beatPos = 0;
+    for (const pair of f.lead) {
+      if (pair[0] <= 0 && pair[1] >= 0.3) {
+        const root = bassNoteAt(f, beatPos);
+        if (root > 0) {
+          const dur = Math.min(pair[1], 1);
+          addTone(beatPos, dur, root + 12, "triangle", 0.05, -0.28, { attackSec: 0.03 });
+          addTone(beatPos, dur, root + 19, "triangle", 0.04, -0.2, { attackSec: 0.03 });
+          addTone(beatPos, dur, root + 24, "sine", 0.03, -0.32, { attackSec: 0.03 });
+        }
+      }
+      beatPos += pair[1];
+    }
+  }
+  /* ベース：4層＋キック＋ティンパニ（根音の低い残響） */
+  addSeq(f.bass, "triangle", 0.23, 0);
+  addSeq(f.bass, "sine", 0.11, 0, -12);
+  addSeq(f.bass, "square50", 0.05, 0);
+  addSeq(f.bass, "triangle", 0.05, 0.04, 12);
+  const addTimpani = (startBeat, midi, amp) => {
+    const start = Math.floor(startBeat * f.beatSec * SAMPLE_RATE);
+    const count = Math.floor(0.5 * SAMPLE_RATE);
+    const freq = midiHz(midi - 12);
+    for (let i = 0; i < count; i++) {
+      const idx = start + i;
+      if (idx >= total) break;
+      const t = i / SAMPLE_RATE;
+      const s = Math.sin(2 * Math.PI * freq * t) * amp * Math.exp(-t * 7);
+      mixL[idx] += s;
+      mixR[idx] += s;
+    }
+  };
+  {
+    let beatPos = 0;
+    for (const pair of f.bass) {
+      if (pair[0] > 0) {
+        addKick(beatPos, 0.15);
+        addTimpani(beatPos, pair[0], 0.1);
+      }
+      beatPos += pair[1];
+    }
+  }
+  /* パッド：ベースの根音から根音＋5度＋オクターブ（全曲に薄く） */
+  {
+    let beatPos = 0;
+    for (const pair of f.bass) {
+      if (pair[0] > 0) {
+        addTone(beatPos, pair[1], pair[0] + 19, "triangle", 0.042, 0.25, { attackSec: 0.15 });
+        addTone(beatPos, pair[1], pair[0] + 19, "triangle", 0.03, 0.31, { attackSec: 0.15, detuneCents: -5 });
+        addTone(beatPos, pair[1], scaleTone(pair[0], 2, tunePitchClasses(f)), "triangle", 0.024, 0.05, { attackSec: 0.15 });
+        addTone(beatPos, pair[1], pair[0] + 24, "triangle", 0.036, -0.25, { attackSec: 0.15 });
+        addTone(beatPos, pair[1], pair[0] + 12, "sine", 0.028, 0, { attackSec: 0.15 });
+      }
+      beatPos += pair[1];
+    }
+  }
+  /* 打点と締めのシンバル */
+  if (f.stabs) {
+    for (const stab of f.stabs) {
+      for (const n of stab.notes) {
+        addTone(stab.at, 0.16, n, "square28", 0.1, 0.12);
+        addTone(stab.at, 0.16, n, "saw", 0.04, 0.12);
+      }
+      addNoise(stab.at, 0.09, 0.045, 2);
+    }
+    const lastStart = seqBeats(f.lead) - 4;
+    if (lastStart > 0) addNoise(lastStart, 0.7, 0.032, 1.2);
+  }
+
+  /* 締めのロール：最後の主旋律の音に向けて、ノイズが薄く高まる（全曲共通） */
+  {
+    let beatPos = 0;
+    let lastStart = 0, lastDur = 0;
+    for (const pair of f.lead) {
+      if (pair[0] > 0) { lastStart = beatPos; lastDur = pair[1]; }
+      beatPos += pair[1];
+    }
+    const start = Math.floor(lastStart * f.beatSec * SAMPLE_RATE);
+    const count = Math.floor(lastDur * f.beatSec * SAMPLE_RATE);
+    for (let i = 0; i < count; i++) {
+      const idx = start + i;
+      if (idx >= total) break;
+      const sv = noiseNext() * 0.02 * (i / count);
+      mixL[idx] += sv;
+      mixR[idx] += sv;
+    }
+  }
+
+  /* フレーズの頭：主旋律が1拍以上の休符から入る所に、息のうねりを薄く置く */
+  {
+    let beatPos = 0;
+    let restRun = 0;
+    for (const pair of f.lead) {
+      if (pair[0] <= 0) { restRun += pair[1]; }
+      else {
+        if (restRun >= 1 && beatPos > 0) {
+          const start = Math.floor((beatPos - 0.35) * f.beatSec * SAMPLE_RATE);
+          const count = Math.floor(0.35 * f.beatSec * SAMPLE_RATE);
+          for (let i = 0; i < count; i++) {
+            const idx = start + i;
+            if (idx < 0 || idx >= total) continue;
+            const s = noiseNext() * 0.016 * (i / count);
+            mixL[idx] += s;
+            mixR[idx] += s;
+          }
+        }
+        restRun = 0;
+      }
+      beatPos += pair[1];
+    }
+  }
+
+  /* 残響：付点8分のフィードバック・ディレイ（拍同期） */
+  const delaySamples = Math.floor(f.beatSec * 0.75 * SAMPLE_RATE);
+  const delayedL = new Float32Array(total);
+  const delayedR = new Float32Array(total);
+  for (let i = 0; i < total; i++) {
+    const src = i - delaySamples;
+    const fb = src >= 0 ? (delayedL[src] || 0) : 0;
+    delayedL[i] = (mixL[i] || 0) + fb * 0.26;
+    const fbR = src >= 0 ? (delayedR[src] || 0) : 0;
+    delayedR[i] = (mixR[i] || 0) + fbR * 0.26;
+  }
+  for (let i = 0; i < total; i++) {
+    mixL[i] += (delayedL[i] - mixL[i]) * 0.16;
+    mixR[i] += (delayedR[i] - mixR[i]) * 0.16;
+  }
+
+  /* 正規化：重ねた分だけ割れないように、ピークを 0.96 に合わせる */
+  let peak = 0;
+  for (let i = 0; i < total; i++) {
+    peak = Math.max(peak, Math.abs(mixL[i]), Math.abs(mixR[i]));
+  }
+  const norm = peak > 0.96 ? 0.96 / peak : 1;
+
+  const bytes = 44 + total * 4;
+  const buf = new ArrayBuffer(bytes);
+  const dv = new DataView(buf);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  dv.setUint32(4, bytes - 8, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true);
+  dv.setUint16(22, 2, true);
+  dv.setUint32(24, SAMPLE_RATE, true);
+  dv.setUint32(28, SAMPLE_RATE * 4, true);
+  dv.setUint16(32, 4, true);
+  dv.setUint16(34, 16, true);
+  writeStr(36, "data");
+  dv.setUint32(40, total * 4, true);
+  for (let i = 0; i < total; i++) {
+    const l = Math.max(-1, Math.min(1, mixL[i] * norm));
+    const r = Math.max(-1, Math.min(1, mixR[i] * norm));
+    dv.setInt16(44 + i * 4, Math.round(l * 32767), true);
+    dv.setInt16(46 + i * 4, Math.round(r * 32767), true);
+  }
+  return buf;
+}
+
+/* ブラウザ用：曲idから Blob URL を作って返す（曲ごとに1回だけ合成して使い回す想定） */
+const _fanfareUrls = {};
+function fanfareUrl(def) {
+  if (!_fanfareUrls[def.id]) {
+    _fanfareUrls[def.id] = URL.createObjectURL(new Blob([renderFanfareWav(def)], { type: "audio/wav" }));
+  }
+  return _fanfareUrls[def.id];
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { renderFanfareWav, fanfareSeconds, SAMPLE_RATE };
+}
+
+</script>
+<script>
 /* jsQR (Apache-2.0) — QR読み取り */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
@@ -10226,7 +10609,7 @@ const LINEAGES = [
 const GROWTH = [["early", "早熟", 8], ["semiEarly", "普早", 16], ["semiLate", "普遅", 28], ["late", "晩成", 40]];
 const TEMPERAMENTS = ["素直", "勝ち気", "臆病", "マイペース", "気性荒め", "冷静"];
 const COATS = ["bay", "black", "grey", "chestnut", "dun", "attr_water", "attr_fire", "attr_leaf", "attr_thunder", "attr_dark"];
-const COAT_NAMES = { bay: "鹿毛", black: "青毛", grey: "芦毛", chestnut: "栗毛", dun: "河原毛", attr_water: "水属性の毛色", attr_fire: "火属性の毛色", attr_leaf: "葉属性の毛色", attr_thunder: "雷属性の毛色", attr_dark: "闇属性の毛色" };
+const COAT_NAMES = { bay: "鹿毛", black: "青毛", grey: "芦毛", chestnut: "栗毛", dun: "河原毛", attr_water: "水属性の毛色", attr_fire: "火属性の毛色", attr_leaf: "葉属性の毛色", attr_thunder: "雷属性の毛色", attr_dark: "闇属性の毛色", white: "白毛" };
 const NAME_HEADS = ["シルバー", "ゴールデン", "ミッドナイト", "スカイ", "ロイヤル", "ハヤテ", "コスモ", "ルナ", "エース", "ノーブル"];
 const NAME_TAILS = ["スター", "ウィンド", "キング", "クイーン", "ダンサー", "ランナー", "ハート", "フラッグ", "ボルト", "ソング"];
 const SHELF = [
@@ -10739,7 +11122,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 function header() {
   document.getElementById("hdr-week").textContent = "第" + S.week + "週";
   document.getElementById("hdr-funds").textContent = "資金 " + S.funds.toLocaleString() + "万円";
-  const tabs = [["ranch", "牧場"], ["gen", "生まれる"], ["manage", "経営"], ["settings", "設定"]];
+  const tabs = [["ranch", "牧場"], ["gen", "生まれる"], ["race", "レース"], ["breed", "配合"], ["manage", "経営"], ["settings", "設定"]];
   document.getElementById("tabs").innerHTML = tabs.map(([k, label]) =>
     '<button data-tab="' + k + '" class="' + (S.screen === k || (k === "ranch" && S.screen === "horse") ? "sel" : "") + '">' + label + "</button>").join("");
   for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => { S.screen = b.dataset.tab; render(); };
@@ -10767,6 +11150,8 @@ function render() {
   if (S.screen === "ranch") renderRanch();
   else if (S.screen === "gen") renderGen();
   else if (S.screen === "manage") renderManage();
+  else if (S.screen === "race" && typeof renderRace === "function") renderRace();
+  else if (S.screen === "breed" && typeof renderBreed === "function") renderBreed();
   else if (S.screen === "horse") renderHorse();
   else if (S.screen === "settings") renderSettings();
   save();
@@ -11188,6 +11573,616 @@ document.getElementById("scan-close").onclick = stopLiveScan;
 load();
 render();
 window.__coderanch = { get state() { return S; }, generateHorse, drawSprite, renderHorseHD, renderScene, advanceWeek };
+</script>
+<script>
+/* ===== 第3段・第4段：レース／配合／実在馬／ライフサイクル =====
+   本体（index.html の主スクリプト）の後から読み込まれ、関数を包んで拡張する。 */
+
+/* ---------- 個体の追加フィールドの正規化（古いセーブ・新規個体共通） ---------- */
+const STYLE_BY_TEMPER = { "素直": "先行", "勝ち気": "逃げ", "臆病": "追込", "マイペース": "差し", "気性荒め": "逃げ", "冷静": "差し" };
+function ensureHorse(h) {
+  if (!h.record) h.record = { races: 0, wins: 0, seconds: 0, thirds: 0, earnings: 0 };
+  if (!h.history) h.history = [];
+  if (h.injured == null) h.injured = 0;
+  if (h.retired == null) h.retired = false;
+  if (!h.style) h.style = STYLE_BY_TEMPER[h.temperament] || "先行";
+  if (h.jockeyId == null) h.jockeyId = 0;
+  if (h.jockeyRaces == null) h.jockeyRaces = 0;
+  if (h.racedWeek == null) h.racedWeek = -9;
+  if (h.bredCount == null) h.bredCount = 0;
+  if (h.pedigree === undefined) h.pedigree = null;
+  if (!h.lifespanWeeks) h.lifespanWeeks = h.ageWeeks + 64 + (h32("life:" + (h.origin || h.name || "")) % 33);
+  return h;
+}
+function ensureState() {
+  if (!S.stars) S.stars = [];
+  if (S.pendingBirth === undefined) S.pendingBirth = null;
+  if (S.newborn === undefined) S.newborn = null;
+  if (S.tennoYear == null) S.tennoYear = -1;
+  for (const h of S.horses) ensureHorse(h);
+}
+function horseById(id) { return S.horses.find((h) => h.id === id) || null; }
+function gameYear() { return Math.floor((S.week - 1) / 52); }
+
+/* ---------- 実在馬の取り込み ---------- */
+const COAT_PALETTE = { "鹿毛": "bay", "黒鹿毛": "bay", "青鹿毛": "black", "青毛": "black", "芦毛": "grey", "栗毛": "chestnut", "白毛": "white", "河原毛": "dun" };
+const GROWTH_PEAK = { "早熟": 8, "普早": 16, "普遅": 28, "晩成": 40 };
+function adoptReal(rec) {
+  const dna = makeDNA(h32("real:" + rec.name));
+  const growthId = { "早熟": "early", "普早": "semiEarly", "普遅": "semiLate", "晩成": "late" }[rec.growth] || "semiEarly";
+  const rF = rng(h32("realf:" + rec.name));
+  const expr = {};
+  for (const [k] of ABILITIES) expr[k] = 0.78;
+  const h = {
+    id: S.nextId++, name: rec.name, originType: "real", origin: rec.name,
+    lineage: rec.system, lineageFactors: rec.factors.map((f) => f + "因子"),
+    dna, caps: Object.assign({}, rec.caps), expr,
+    factors: rec.factors.map((f) => ({ name: f + "因子", state: "on" })),
+    growth: rec.growth, growthId, peakWeeks: GROWTH_PEAK[rec.growth] || 16,
+    sex: rec.sex, aptitude: { center: rec.center, width: Math.max(200, (rec.max - rec.min) / 2), surface: rec.surface },
+    temperament: "冷静",
+    coat: { body: "standard", palette: COAT_PALETTE[rec.coat] || "bay", marking: null, pattern: null, mane: null },
+    weightBase: 470, weight: 470, bornWeek: S.week, ageWeeks: 104, policy: "balance", fatigue: 0,
+    pedigree: { sireId: null, damId: null, sireName: rec.sire, damName: rec.dam, anc: [] },
+  };
+  ensureHorse(h);
+  h.style = rec.style;
+  return h;
+}
+
+/* ---------- レースの定義 ---------- */
+const COURSES = {
+  tokyo: { name: "東京", straight: 526, slope: 0.3 },
+  nakayama: { name: "中山", straight: 310, slope: 1.0 },
+  hanshin: { name: "阪神", straight: 357, slope: 0.6 },
+};
+const CLASSES = {
+  kusa: { label: "草レース", prize: 80 }, shinma: { label: "新馬戦", prize: 500 },
+  miyori: { label: "未勝利戦", prize: 300 }, issho: { label: "1勝クラス", prize: 700 },
+  tokubetsu: { label: "特別戦", prize: 1500 }, graded: { label: "重賞", prize: 3000 },
+  tenno: { label: "天皇賞（秋）", prize: 12000 },
+};
+const NAMED_RACES = [
+  [8, { name: "若葉ステークス", cls: "issho", course: "nakayama", dist: 2000, prize: 1500 }],
+  [15, { name: "桜花賞", cls: "graded", course: "hanshin", dist: 1600, prize: 9000, fillies: true }],
+  [16, { name: "皐月賞", cls: "graded", course: "nakayama", dist: 2000, prize: 10000 }],
+  [30, { name: "淀短距離ステークス", cls: "tokubetsu", course: "hanshin", dist: 1400, prize: 2000 }],
+  [51, { name: "有馬記念", cls: "graded", course: "nakayama", dist: 2500, prize: 13000 }],
+];
+const COURSE_DISTS = { tokyo: [1400, 1600, 1800, 2000, 2400], nakayama: [1200, 1600, 1800, 2000, 2500], hanshin: [1200, 1400, 1600, 1800, 2000, 2200] };
+function programForWeek(week) {
+  const r = rng(h32("program:" + week));
+  const cks = Object.keys(COURSES);
+  const mk = (cls, i) => {
+    const c = cks[Math.floor(r() * 3)], ds = COURSE_DISTS[c];
+    return { id: "w" + week + "-" + cls + "-" + i, name: CLASSES[cls].label, cls, course: c, dist: ds[Math.floor(r() * ds.length)], prize: CLASSES[cls].prize };
+  };
+  const defs = [mk("kusa", 0), mk("kusa", 1), mk("shinma", 0), mk("miyori", 0), mk("issho", 0), mk("tokubetsu", 0)];
+  for (const [wm, nd] of NAMED_RACES) if (week % 52 === wm) defs.push(Object.assign({ id: "w" + week + "-named-" + wm }, nd));
+  return defs;
+}
+function tennoRace() { return { id: "tenno1998", name: "天皇賞（秋）1998", cls: "tenno", course: "tokyo", dist: 2000, prize: 12000 }; }
+function eligible(h, race) {
+  if (!h || h.retired || (h.injured || 0) > 0 || h.ageWeeks < 8 || h.racedWeek === S.week) return false;
+  if (race.fillies && h.sex !== "牝") return false;
+  const R = h.record;
+  switch (race.cls) {
+    case "kusa": return true;
+    case "shinma": return R.races === 0;
+    case "miyori": return R.races > 0 && R.wins === 0;
+    case "issho": case "tokubetsu": case "graded": return R.wins >= 1;
+    case "tenno": return h.ageWeeks >= 52;
+  }
+  return false;
+}
+
+/* ---------- 出走馬の生成 ---------- */
+const TIERS = { kusa: [35, 55], shinma: [45, 68], miyori: [48, 72], issho: [58, 80], tokubetsu: [68, 88], graded: [78, 95], tenno: [80, 96] };
+function npcRunner(seedStr, race, i, exMul) {
+  const r = rng(h32(seedStr + ":" + i));
+  const [lo, hi] = TIERS[race.cls] || TIERS.kusa;
+  const eff = {};
+  for (const [k] of ABILITIES) eff[k] = Math.round((lo + r() * (hi - lo)) * exMul);
+  return { name: NAME_HEADS[Math.floor(r() * 10)] + NAME_TAILS[Math.floor(r() * 10)], eff, style: pick(r, ["逃げ", "先行", "差し", "追込"]), center: race.dist + Math.round((r() - 0.5) * 600), width: 400, surface: "芝", npc: true };
+}
+function realRunner(rec, exMul) {
+  const eff = {};
+  for (const k of Object.keys(rec.caps)) eff[k] = Math.round(rec.caps[k] * exMul);
+  return { name: rec.name, eff, style: rec.style, center: rec.center, width: Math.max(200, (rec.max - rec.min) / 2), surface: rec.surface, real: true };
+}
+function playerRunner(h, tactic) {
+  const eff = {};
+  for (const [k] of ABILITIES) eff[k] = currentAbility(h, k);
+  return { name: h.name, eff, style: tactic, horseStyle: h.style, center: h.aptitude.center, width: h.aptitude.width, surface: h.aptitude.surface, player: true, horse: h };
+}
+function buildField(race, playerHorses) {
+  const runners = [];
+  const target = (race.cls === "graded" || race.cls === "tokubetsu" || race.cls === "tenno") ? 14 : 12;
+  if (race.cls === "tenno") {
+    for (const rec of CR_HORSES.filter((x) => x.tenno)) {
+      if (playerHorses.some((h) => h.name === rec.name)) continue;
+      runners.push(realRunner(rec, 0.95));
+    }
+  } else if (race.cls === "graded") {
+    const r = rng(h32("realpick:" + race.id));
+    const cands = CR_HORSES.filter((x) => Math.abs(x.center - race.dist) <= 700);
+    for (let i = 0; i < Math.min(5, cands.length); i++) runners.push(realRunner(cands[Math.floor(r() * cands.length)], 0.92));
+  }
+  let i = 0;
+  while (runners.length + playerHorses.length < target) { runners.push(npcRunner("npc:" + race.id, race, i, race.cls === "tenno" ? 0.95 : 0.9)); i++; }
+  return runners;
+}
+
+/* ---------- レース計算（効用AI・決定的） ---------- */
+function simRace(race, runners, seedStr) {
+  const r = rng(h32(seedStr));
+  const course = COURSES[race.course];
+  const scored = runners.map((rn) => {
+    const A = rn.eff;
+    const base = A.speed * .22 + A.burst * .18 + A.stamina * .18 + A.power * .12 + A.guts * .12 + A.wisdom * .08 + A.spirit * .05 + A.health * .05;
+    const d = Math.abs(race.dist - rn.center);
+    let mod = d <= rn.width ? 1 : Math.max(0.82, 1 - (d - rn.width) / 2500);
+    if (rn.surface === "ダート") mod *= 0.94; else if (rn.surface === "芝・ダート") mod *= 0.99;
+    mod *= 1 + (course.straight - 350) / 350 * (A.burst - 70) / 1200;
+    mod *= 1 + course.slope * (A.power + A.stamina - 140) / 3000;
+    if (race.dist >= 2400) mod *= 1 + (A.stamina - 70) / 1500;
+    if (race.dist <= 1400) mod *= 1 + (A.speed - 70) / 1500;
+    if (rn.style === "逃げ") mod *= 1.015; else if (rn.style === "追込") mod *= 1.01;
+    if (rn.player) {
+      const jk = CR_JOCKEYS[rn.horse.jockeyId || 0];
+      let jm = 1;
+      if (jk.aff.includes(rn.style)) jm *= 1.02;
+      if (jk.course === course.name) jm *= 1.015;
+      if (race.cls === "graded" || race.cls === "tenno") jm *= 1 + (jk.big - 80) / 600;
+      jm *= 1 + (jk.tactics - 85) / 900;
+      if (rn.horseStyle && rn.horseStyle !== rn.style) jm *= 0.985;
+      jm *= 1 + Math.min(5, rn.horse.jockeyRaces || 0) * 0.002;
+      mod *= jm;
+    }
+    const noise = (r() + r() + r() - 1.5) / 1.5 * 3.2 * (1 - (A.wisdom - 50) / 250);
+    const perf = base * mod + noise;
+    const early = A.speed * (rn.style === "逃げ" ? 1.25 : rn.style === "先行" ? 1.12 : rn.style === "差し" ? 0.94 : 0.85) + (r() - 0.5) * 6;
+    const mid = early * 0.55 + A.stamina * 0.45 + (r() - 0.5) * 5;
+    const corner = mid * 0.6 + A.flex * 0.2 + A.power * 0.2 + (r() - 0.5) * 5;
+    return { rn, perf, early, mid, corner, base };
+  });
+  const srt = (k) => [...scored].sort((a, b) => b[k] - a[k]);
+  return { order: srt("perf"), byEarly: srt("early"), byMid: srt("mid"), byCorner: srt("corner"), scored };
+}
+function marginPhrase(gap) {
+  const L = gap * 1.4, M = CR_COMMENTARY.margin;
+  return L < 0.2 ? M.nose : L < 0.45 ? M.neck : L < 0.75 ? M.half : L < 1.25 ? M.one : L < 1.75 ? M.one_half : L < 2.5 ? M.two : L < 3.5 ? M.three : M.clear;
+}
+function forecastRace(race, runners, playerName) {
+  const finishes = [];
+  let formSample = null;
+  for (let i = 0; i < 120; i++) {
+    const sim = simRace(race, runners, "fc:" + race.id + ":" + i);
+    const pos = sim.order.findIndex((s) => s.rn.name === playerName);
+    finishes.push(pos + 1);
+    if (i === 60) formSample = sim;
+  }
+  finishes.sort((a, b) => a - b);
+  const n = finishes.length;
+  return {
+    band: [finishes[Math.floor(n * 0.2)], finishes[Math.floor(n * 0.8)]],
+    worst: finishes[n - 1], best: finishes[0],
+    formation: formSample.byEarly.slice(0, 3).map((s) => s.rn.name),
+    pace: formSample.byEarly[0].early > 108 ? "ハイペース" : formSample.byEarly[0].early < 96 ? "スローペース" : "平均ペース",
+  };
+}
+
+/* ---------- 実況文の組み立て ---------- */
+function buildCommentary(race, sim, playerName) {
+  const P = CR_COMMENTARY.phases;
+  const r = rng(h32("com:" + race.id + ":" + S.week + ":" + playerName));
+  const used = new Set();
+  const pickF = (phase, states) => {
+    for (const st of states) {
+      const arr = P[phase] && P[phase][st];
+      if (!arr) continue;
+      const cand = arr.filter((t) => !used.has(t));
+      if (!cand.length) continue;
+      const t = cand[Math.floor(r() * cand.length)];
+      used.add(t);
+      return t;
+    }
+    return null;
+  };
+  const rank = (arr) => arr.findIndex((s) => s.rn.name === playerName);
+  const nm = (arr, i) => arr[Math.min(i, arr.length - 1)].rn.name;
+  const fill = (t, arr) => t ? t.split("{先頭}").join(nm(arr, 0)).split("{2番手}").join(nm(arr, 1)).split("{自馬}").join(playerName).split("{追う馬}").join(nm(arr, 1)).split("{勝ち馬}").join(nm(sim.order, 0)).split("{2着馬}").join(nm(sim.order, 1)) : null;
+  const scenes = [];
+  const prE = rank(sim.byEarly), prC = rank(sim.byCorner), prF = rank(sim.order);
+  const margin = sim.order[0].perf - sim.order[1].perf;
+  scenes.push({ ph: "発走", t: fill(pickF("start", [prE <= 2 ? "good_break" : prE >= sim.order.length - 3 ? "slow_start" : "even_break", "even_break"]), sim.byEarly) });
+  const eGap = sim.byEarly[0].early - sim.byEarly[1].early;
+  scenes.push({ ph: "序盤", t: fill(pickF("early", [eGap > 5 ? "runaway" : eGap < 2 ? "contested" : "settled", "settled"]), sim.byEarly) });
+  const improved = sim.byMid.some((s, i) => s.rn.player && rank(sim.byEarly) - i >= 3);
+  scenes.push({ ph: "中盤", t: fill(pickF("middle", [improved ? "move" : sim.byEarly[0].early > 105 ? "pace_fast" : "pace_slow", "pace_slow", "pace_fast"]), sim.byMid) });
+  scenes.push({ ph: "最終コーナー", t: fill(pickF("corner", [prC <= 3 && (sim.order[prF].rn.style === "差し" || sim.order[prF].rn.style === "追込") && sim.byCorner[prC].rn.name === playerName ? "wide_swing" : sim.byCorner[0].rn.name === sim.byMid[0].rn.name ? "leader_holding" : "pack_closing", "pack_closing", "leader_holding"]), sim.byCorner) });
+  const winner = sim.order[0];
+  scenes.push({ ph: "直線", t: fill(pickF("stretch", [margin < 0.8 ? "duel" : rank(sim.byCorner) >= 0 && winner.rn.name === playerName && prC >= 4 ? "late_charge" : winner.rn.name === sim.byCorner[0].rn.name ? (margin > 2.2 ? "pull_away" : "holding_on") : "late_charge", "holding_on", "duel"]), sim.order) });
+  scenes.push({ ph: "ゴール", t: fill(pickF("finish", [margin < 0.45 ? "photo" : margin > 3 ? "clear" : "desperate", "desperate"]), sim.order) });
+  const fav = [...sim.scored].sort((a, b) => b.base - a.base)[0];
+  const resState = winner.rn.player ? (prC === 0 ? "winner_front" : prC <= 2 ? "winner_stalk" : "winner_come") : winner.rn.name !== fav.rn.name ? "upset" : margin < 0.8 ? "winner_close" : "favorite";
+  scenes.push({ ph: "結果", t: fill(pickF("result", [resState, "favorite", "winner_close"]), sim.order) });
+  return scenes.filter((s) => s.t);
+}
+
+/* ---------- レース画面 ---------- */
+let RF = null;
+function playFanfare(race) {
+  try {
+    const grp = race.course === "hanshin" ? "kansai" : "kanto";
+    const id = grp + (race.cls === "graded" || race.cls === "tenno" ? "-g1" : "-g23");
+    const def = CR_FANFARES.find((f) => f.id === id);
+    if (def) { const a = new Audio(fanfareUrl(def)); const p = a.play(); if (p) p.catch(() => {}); }
+  } catch (e) {}
+}
+function raceCardLine(race) {
+  return COURSES[race.course].name + " " + race.dist + "m／" + (CLASSES[race.cls] ? CLASSES[race.cls].label : race.cls) + "／1着 " + race.prize.toLocaleString() + "万円" + (race.fillies ? "／牝馬限定" : "");
+}
+function renderRace() {
+  ensureState();
+  if (RF && RF.step === "run") return renderRaceRun();
+  if (RF && RF.step === "entry") return renderRaceEntry();
+  const prog = programForWeek(S.week);
+  let html = '<div class="card"><h3>今週の番組（第' + S.week + '週）</h3><p class="sub">出走は1頭につき週1回まで。デビューは迎えてから8週目以降。疲労85以上で出すと怪我の恐れがある。</p></div>';
+  for (const race of prog) {
+    const n = S.horses.filter((h) => eligible(h, race)).length;
+    html += '<div class="card"><b>' + esc(race.name) + '</b><br><span class="sub">' + raceCardLine(race) + '<br>出走できる馬：' + n + '頭</span><br>' +
+      '<button class="btn" data-race="' + race.id + '"' + (n ? "" : " disabled") + '>このレースを選ぶ</button></div>';
+  }
+  if (S.tennoYear !== gameYear()) {
+    const tr = tennoRace();
+    const n = S.horses.filter((h) => eligible(h, tr)).length;
+    html += '<div class="card" style="border-color:#c9a227"><b>特別な一戦：天皇賞（秋）1998</b><br><span class="sub">' + raceCardLine(tr) + '<br>史実の出走馬が揃う。故障の再現はない、能力どおりに走り切る一戦。出走できる馬：' + n + '頭（3歳以上）</span><br>' +
+      '<button class="btn" data-race="tenno1998"' + (n ? "" : " disabled") + '>このレースを選ぶ</button></div>';
+  }
+  $main.innerHTML = html;
+  for (const b of document.querySelectorAll("[data-race]")) b.onclick = () => {
+    const race = b.dataset.race === "tenno1998" ? tennoRace() : programForWeek(S.week).find((x) => x.id === b.dataset.race);
+    RF = { race, horseId: null, tactic: null, field: buildField(race, []), step: "entry" };
+    const eh = S.horses.find((h) => eligible(h, race));
+    if (eh) { RF.horseId = eh.id; RF.tactic = eh.style; }
+    render();
+  };
+}
+function renderRaceEntry() {
+  const race = RF.race;
+  const h = horseById(RF.horseId);
+  let html = '<div class="card"><h3>' + esc(race.name) + '</h3><p class="sub">' + raceCardLine(race) + '</p><h3>出走馬</h3>';
+  for (const hh of S.horses) {
+    const ok = eligible(hh, race);
+    html += '<button class="btn ' + (h && hh.id === h.id ? "sel" : "") + '" data-eh="' + hh.id + '"' + (ok ? "" : " disabled") + '>' + esc(hh.name) + '（' + hh.record.races + '戦' + hh.record.wins + '勝・疲労' + (hh.fatigue || 0) + '）</button>';
+  }
+  html += '<h3>作戦（脚質）</h3>';
+  for (const t of ["逃げ", "先行", "差し", "追込"]) html += '<button class="btn ' + (RF.tactic === t ? "sel" : "") + '" data-tac="' + t + '">' + t + '</button>';
+  if (h) {
+    const jk = CR_JOCKEYS[h.jockeyId || 0];
+    html += '<p class="sub">騎手：' + esc(jk.name) + '（得意：' + jk.aff.join("・") + "／" + esc(jk.course) + 'が得意）／本来の脚質：' + esc(h.style) + '／コンビ ' + (h.jockeyRaces || 0) + '戦</p>';
+    const runners = [...RF.field, playerRunner(h, RF.tactic || h.style)];
+    const fc = forecastRace(race, runners, h.name);
+    RF.forecast = fc;
+    html += '<div class="card" style="margin:10px 0 0"><h3>展開予想</h3><p class="sub">隊列の先頭争い：' + fc.formation.map(esc).join("、") + '／ペース：' + fc.pace + '<br>' +
+      esc(h.name) + 'の着順の見通し：' + fc.band[0] + '〜' + fc.band[1] + '着が多い（最悪側 ' + fc.worst + '着、最良 ' + fc.best + '着）</p></div>';
+  }
+  html += '<button class="bigbtn" id="race-go"' + (h ? "" : " disabled") + '>出走する</button><button class="btn" id="race-back">番組へ戻る</button></div>';
+  $main.innerHTML = html;
+  for (const b of document.querySelectorAll("[data-eh]")) b.onclick = () => { RF.horseId = Number(b.dataset.eh); const hh = horseById(RF.horseId); RF.tactic = hh.style; render(); };
+  for (const b of document.querySelectorAll("[data-tac]")) b.onclick = () => { RF.tactic = b.dataset.tac; render(); };
+  document.getElementById("race-back").onclick = () => { RF = null; render(); };
+  document.getElementById("race-go").onclick = () => {
+    const hh = horseById(RF.horseId);
+    const runners = [...RF.field.filter((rn) => rn.name !== hh.name), playerRunner(hh, RF.tactic || hh.style)];
+    RF.sim = simRace(RF.race, runners, "run:" + RF.race.id + ":" + S.week + ":" + hh.id);
+    RF.scenes = buildCommentary(RF.race, RF.sim, hh.name);
+    RF.idx = 0; RF.applied = false; RF.step = "run";
+    if (RF.race.cls === "graded" || RF.race.cls === "tokubetsu" || RF.race.cls === "tenno") playFanfare(RF.race);
+    render();
+  };
+}
+function applyRaceResult() {
+  const race = RF.race, h = horseById(RF.horseId), sim = RF.sim;
+  const pos = sim.order.findIndex((s) => s.rn.player) + 1;
+  const share = [1, 0.4, 0.25, 0.15, 0.10][pos - 1] || 0;
+  const prize = Math.round(race.prize * share);
+  const preFatigue = h.fatigue || 0;
+  S.funds = Math.round((S.funds + prize) * 10) / 10;
+  h.record.races++;
+  if (pos === 1) h.record.wins++; else if (pos === 2) h.record.seconds++; else if (pos === 3) h.record.thirds++;
+  h.record.earnings += prize;
+  h.history.unshift({ week: S.week, race: race.name, pos, prize });
+  h.history = h.history.slice(0, 10);
+  h.racedWeek = S.week;
+  h.jockeyRaces = (h.jockeyRaces || 0) + 1;
+  const effort = 25 + Math.round((sim.order.length - pos) / sim.order.length * 10) + (pos <= 3 ? 5 : 0);
+  h.fatigue = Math.min(100, preFatigue + effort);
+  let injuryNote = null;
+  if (preFatigue >= 85) {
+    const r = rng(h32("inj:" + race.id + ":" + S.week + ":" + h.id))();
+    if (r < 0.45) { h.injured = 2; injuryNote = "脚元に違和感が出た。2週の休養が必要。"; }
+    else if (r < 0.78) { h.injured = 6; injuryNote = "脚部に故障が出た。6週の休養が必要。"; }
+    else { h.injured = 12; injuryNote = "重い故障が出た。12週の休養が必要で、引退も考えどころ。"; }
+  }
+  if (race.cls === "tenno") S.tennoYear = gameYear();
+  const pPerf = sim.order[pos - 1].perf;
+  const margin = pos === 1 ? marginPhrase(pPerf - sim.order[1].perf) : marginPhrase(sim.order[0].perf - pPerf);
+  RF.result = { pos, prize, margin, injuryNote, fieldSize: sim.order.length };
+  RF.applied = true;
+  save();
+}
+function renderRaceRun() {
+  const race = RF.race, h = horseById(RF.horseId);
+  let html = '<div class="card"><h3>' + esc(race.name) + '（' + COURSES[race.course].name + ' ' + race.dist + 'm）</h3>';
+  const shown = RF.scenes.slice(0, RF.idx + 1);
+  html += shown.map((s) => '<p style="margin:8px 0"><span class="sub">' + esc(s.ph) + '</span><br>' + esc(s.t) + '</p>').join("");
+  if (RF.idx < RF.scenes.length - 1) {
+    html += '<button class="bigbtn" id="scene-next">次へ</button><button class="btn" id="scene-skip">結果だけ見る</button>';
+  } else {
+    if (!RF.applied) applyRaceResult();
+    const R = RF.result, fc = RF.forecast;
+    html += '<h3>結果</h3>' + RF.sim.order.slice(0, 5).map((s, i) =>
+      '<div class="ab"><span>' + (i + 1) + '着 ' + esc(s.rn.name) + (s.rn.player ? "（自牧場）" : "") + '</span><span>' + (i === 0 ? "" : marginPhrase(RF.sim.order[0].perf - s.perf)) + '</span></div>').join("") +
+      (R.pos > 5 ? '<div class="ab"><span>' + R.pos + '着 ' + esc(h.name) + '（自牧場）</span><span>' + R.margin + '</span></div>' : "") +
+      '<p class="sub">' + esc(h.name) + '：' + R.pos + '着／賞金 ' + R.prize.toLocaleString() + '万円／疲労は ' + h.fatigue + ' になった' +
+      (R.injuryNote ? '<br><span style="color:#e8a13a">' + esc(R.injuryNote) + '</span>' : "") +
+      '<br>見通しとの照合：予想 ' + fc.band[0] + '〜' + fc.band[1] + '着（最悪側 ' + fc.worst + '着）→ 結果 ' + R.pos + '着</p>' +
+      '<button class="bigbtn" id="race-done">レース画面へ戻る</button>';
+  }
+  html += '</div>';
+  $main.innerHTML = html;
+  const nx = document.getElementById("scene-next");
+  if (nx) nx.onclick = () => { RF.idx++; render(); };
+  const sk = document.getElementById("scene-skip");
+  if (sk) sk.onclick = () => { RF.idx = RF.scenes.length - 1; render(); };
+  const dn = document.getElementById("race-done");
+  if (dn) dn.onclick = () => { RF = null; S.screen = "race"; render(); };
+}
+
+/* ---------- 配合 ---------- */
+function capsFromDNA2(dna, lineage) {
+  const caps = {};
+  for (const [key] of ABILITIES) {
+    let sum = 0, n = 0;
+    for (const [chr, idx] of ABILITY_LOCI[key]) { sum += codonValue(codonAt(dna, chr, idx, 0)) + codonValue(codonAt(dna, chr, idx, 1)); n += 2; }
+    let v = Math.round(35 + (sum / n) * 0.6) + (lineage.bias[key] || 0);
+    caps[key] = Math.max(5, Math.min(99, v));
+  }
+  return caps;
+}
+function factorsFromDNA2(dna) {
+  const out = [];
+  for (const [fid, fname, chr, idx] of FACTORS) {
+    const a = codonValue(codonAt(dna, chr, idx, 0)) >= 84, b = codonValue(codonAt(dna, chr, idx, 1)) >= 84;
+    if (a && b) out.push({ name: fname, state: "on" });
+    else if (a || b) out.push({ name: fname, state: "carrier" });
+  }
+  return out;
+}
+function lineageByName(name) { return LINEAGES.find((l) => l.name === name) || LINEAGES[0]; }
+function nickOf(l1, l2) {
+  const v = h32("nick:" + [l1, l2].sort().join("|")) % 100;
+  return v < 25 ? ["◎", 4] : v < 60 ? ["○", 2] : v < 88 ? ["△", 0] : ["×", -2];
+}
+function ancList(h) { return h.pedigree && h.pedigree.anc ? h.pedigree.anc : []; }
+function inbredCheck(sire, dam) {
+  const A = new Set([sire.id, ...ancList(sire).map((a) => a[0])]);
+  for (const id of [dam.id, ...ancList(dam).map((a) => a[0])]) if (A.has(id)) return id;
+  return null;
+}
+function makeChild(sire, dam, seedStr) {
+  const r = rng(h32(seedStr));
+  const cross = (pair) => {
+    const s0 = r() < 0.5 ? 0 : 1, pt = Math.floor(r() * 48);
+    const str = pair[s0].slice(0, pt) + pair[1 - s0].slice(pt);
+    let out = "";
+    for (const ch of str) out += r() < 0.001 ? "ATGC"[Math.floor(r() * 4)] : ch;
+    return out;
+  };
+  const dna = [];
+  for (let c = 0; c < 6; c++) dna.push([cross(sire.dna[c]), cross(dam.dna[c])]);
+  const inbred = inbredCheck(sire, dam) != null;
+  const nickBonus = nickOf(sire.lineage, dam.lineage)[1];
+  const caps = capsFromDNA2(dna, lineageByName(sire.lineage));
+  for (const k of Object.keys(caps)) caps[k] = Math.max(5, Math.min(99, caps[k] + nickBonus));
+  if (inbred) caps.health = Math.max(5, caps.health - 10);
+  const gsrc = r() < 0.5 ? sire : dam;
+  const expr = {};
+  for (const [k] of ABILITIES) expr[k] = Math.round((0.4 + r() * 0.3) * 100) / 100;
+  const anc = [];
+  const pushAnc = (id, gen) => { if (id != null && gen <= 3 && !anc.some((a) => a[0] === id)) anc.push([id, gen]); };
+  pushAnc(sire.id, 1); pushAnc(dam.id, 1);
+  for (const [id, g] of ancList(sire)) pushAnc(id, g + 1);
+  for (const [id, g] of ancList(dam)) pushAnc(id, g + 1);
+  const child = {
+    id: null, name: null, originType: "breeding", origin: sire.name + " × " + dam.name,
+    lineage: sire.lineage, lineageFactors: sire.lineageFactors, dna, caps, expr, factors: factorsFromDNA2(dna),
+    growth: gsrc.growth, growthId: gsrc.growthId, peakWeeks: gsrc.peakWeeks,
+    sex: r() < 0.5 ? "牡" : "牝",
+    aptitude: { center: [1300, 1900, 2600][codonValue(codonAt(dna, 2, 14, 0)) % 3], width: 300 + Math.floor(r() * 3) * 100, surface: ["芝", "ダート", "芝・ダート"][Math.floor(r() * 3)] },
+    temperament: pick(r, [sire.temperament, dam.temperament, ...TEMPERAMENTS]),
+    coat: { body: pick(r, [sire.coat.body, dam.coat.body]), palette: pick(r, [sire.coat.palette, dam.coat.palette]), marking: pick(r, [sire.coat.marking, dam.coat.marking, null]), pattern: pick(r, [sire.coat.pattern, dam.coat.pattern, null]), mane: pick(r, [sire.coat.mane, dam.coat.mane, null]) },
+    weightBase: 430 + Math.floor(r() * 90), weight: 0, bornWeek: S.week + 8, ageWeeks: 0, policy: "balance", fatigue: 0,
+    pedigree: { sireId: sire.id, damId: dam.id, sireName: sire.name, damName: dam.name, anc },
+    inbred,
+  };
+  child.weight = child.weightBase;
+  ensureHorse(child);
+  child.lifespanWeeks = 64 + Math.floor(r() * 33) - (inbred ? 16 : 0);
+  return child;
+}
+function capRating(caps) {
+  return caps.speed * .22 + caps.burst * .18 + caps.stamina * .18 + caps.power * .12 + caps.guts * .12 + caps.wisdom * .08 + caps.spirit * .05 + caps.health * .05;
+}
+function breedForecast(sire, dam) {
+  const ratings = [], byKey = { speed: [], stamina: [], burst: [], power: [] };
+  for (let i = 0; i < 120; i++) {
+    const c = makeChild(sire, dam, "bf:" + sire.id + ":" + dam.id + ":" + i);
+    ratings.push(capRating(c.caps));
+    for (const k of Object.keys(byKey)) byKey[k].push(c.caps[k]);
+  }
+  const pct = (arr, p) => { const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
+  const fset = new Map();
+  for (const h of [sire, dam]) for (const f of h.factors) fset.set(f.name, f.state);
+  return {
+    rating: { lo: Math.round(pct(ratings, 0.05)), band: [Math.round(pct(ratings, 0.2)), Math.round(pct(ratings, 0.8))], hi: Math.round(pct(ratings, 0.95)) },
+    byKey: Object.fromEntries(Object.entries(byKey).map(([k, a]) => [k, [pct(a, 0.2), pct(a, 0.8)]])),
+    factors: [...fset.keys()], nick: nickOf(sire.lineage, dam.lineage), inbred: inbredCheck(sire, dam) != null,
+  };
+}
+let BF = { sireId: null, damId: null };
+function breedCost(sire) { return 100 + (sire.record.wins >= 3 ? 200 : sire.record.wins >= 1 ? 100 : 0); }
+function renderBreed() {
+  ensureState();
+  const sires = S.horses.filter((h) => h.sex === "牡");
+  const dams = S.horses.filter((h) => h.sex === "牝");
+  let html = '<div class="card"><h3>配合</h3><p class="sub">配合すると両親は引退して繁殖に残る。子は8週後に生まれ、デビューはその8週後。牝の産駒は生涯8頭まで。</p>';
+  if (S.pendingBirth) html += '<p class="sub">出産予定：第' + S.pendingBirth.due + '週（' + esc(S.pendingBirth.sireName) + ' × ' + esc(S.pendingBirth.damName) + '）</p>';
+  html += '<h3>父（牡）</h3>';
+  html += sires.length ? sires.map((h) => '<button class="btn ' + (BF.sireId === h.id ? "sel" : "") + '" data-sire="' + h.id + '">' + esc(h.name) + '（' + esc(h.lineage) + '／' + h.record.wins + '勝）</button>').join("") : '<p class="sub">牡がいない</p>';
+  html += '<h3>母（牝）</h3>';
+  html += dams.length ? dams.map((h) => '<button class="btn ' + (BF.damId === h.id ? "sel" : "") + '" data-dam="' + h.id + '"' + (h.bredCount >= 8 ? " disabled" : "") + '>' + esc(h.name) + '（' + esc(h.lineage) + '／産駒 ' + h.bredCount + '頭）</button>').join("") : '<p class="sub">牝がいない</p>';
+  const sire = horseById(BF.sireId), dam = horseById(BF.damId);
+  if (sire && dam) {
+    const fc = breedForecast(sire, dam), cost = breedCost(sire);
+    html += '<div class="card" style="margin:10px 0 0"><h3>見通し</h3><p class="sub">ニックス：' + fc.nick[0] + '（' + esc(sire.lineage) + ' × ' + esc(dam.lineage) + '）<br>' +
+      '子の総合力の見通し：中央の帯 ' + fc.rating.band[0] + '〜' + fc.rating.band[1] + '（最悪側 ' + fc.rating.lo + '、最良 ' + fc.rating.hi + '）<br>' +
+      '能力の幅：スピード ' + fc.byKey.speed[0] + '〜' + fc.byKey.speed[1] + '／スタミナ ' + fc.byKey.stamina[0] + '〜' + fc.byKey.stamina[1] + '／瞬発 ' + fc.byKey.burst[0] + '〜' + fc.byKey.burst[1] + '／パワー ' + fc.byKey.power[0] + '〜' + fc.byKey.power[1] + '<br>' +
+      '揃う可能性のある因子：' + (fc.factors.join("、") || "なし") +
+      (fc.inbred ? '<br><span style="color:#e8a13a">近親配合：3代以内に共通の祖先がいる。能力は跳ねることがあるが、健康と寿命にリスクがある。</span>' : '') +
+      '<br>費用：' + cost + '万円</p>' +
+      '<button class="bigbtn" id="breed-go"' + (S.funds < cost || S.pendingBirth ? " disabled" : "") + '>配合する（両親は引退する）</button>' +
+      (S.pendingBirth ? '<p class="sub">出産待ちの子がいる間は次の配合はできない。</p>' : '') + '</div>';
+  }
+  html += '</div>';
+  $main.innerHTML = html;
+  for (const b of document.querySelectorAll("[data-sire]")) b.onclick = () => { BF.sireId = Number(b.dataset.sire); render(); };
+  for (const b of document.querySelectorAll("[data-dam]")) b.onclick = () => { BF.damId = Number(b.dataset.dam); render(); };
+  const go = document.getElementById("breed-go");
+  if (go) go.onclick = () => {
+    const cost = breedCost(sire);
+    if (S.funds < cost || S.pendingBirth) return;
+    S.funds = Math.round((S.funds - cost) * 10) / 10;
+    const child = makeChild(sire, dam, "birth:" + sire.id + ":" + dam.id + ":" + S.week + ":" + dam.bredCount);
+    sire.retired = true; dam.retired = true;
+    dam.bredCount++;
+    S.pendingBirth = { due: S.week + 8, child, sireName: sire.name, damName: dam.name };
+    BF = { sireId: null, damId: null };
+    render();
+  };
+}
+
+/* ---------- 本体の関数を包む拡張 ---------- */
+const _advanceWeek = advanceWeek;
+advanceWeek = function () {
+  const saved = [];
+  for (const h of S.horses) if (h.retired || (h.injured || 0) > 0) { saved.push([h, h.policy]); h.policy = "rest"; }
+  _advanceWeek();
+  for (const [h, p] of saved) h.policy = p;
+  for (const h of S.horses) if ((h.injured || 0) > 0) h.injured--;
+  if (S.pendingBirth && S.week >= S.pendingBirth.due) {
+    const child = S.pendingBirth.child;
+    child.id = S.nextId++;
+    ensureHorse(child);
+    S.horses.push(child);
+    S.newborn = child.id;
+    S.pendingBirth = null;
+  }
+  for (const h of [...S.horses]) {
+    if (h.ageWeeks >= (h.lifespanWeeks || 99999)) {
+      S.horses = S.horses.filter((x) => x.id !== h.id);
+      S.stars.push({ name: h.name, week: S.week, races: h.record.races, wins: h.record.wins, earnings: h.record.earnings, lineage: h.lineage });
+      if (S.sel === h.id) S.sel = null;
+      if (S.newborn === h.id) S.newborn = null;
+    }
+  }
+  render();
+};
+const _renderRanch = renderRanch;
+renderRanch = function () {
+  ensureState();
+  _renderRanch();
+  if (S.newborn != null) {
+    const child = horseById(S.newborn);
+    if (child) {
+      const cands = nameCandidates(child);
+      $main.insertAdjacentHTML("afterbegin",
+        '<div class="card" style="border-color:#c9a227"><h3>子が生まれた</h3><p class="sub">' + esc(child.origin) + 'の子（' + child.sex + '・' + esc(child.lineage) + '）。名前を付けて迎える。</p>' +
+        '<input type="text" id="nb-name" maxlength="12" placeholder="カタカナ12文字まで">' +
+        cands.map((c) => '<button class="btn" data-nbc="' + esc(c) + '">' + esc(c) + '</button>').join("") +
+        '<button class="bigbtn" id="nb-adopt">この名前で迎える</button></div>');
+      for (const b of document.querySelectorAll("[data-nbc]")) b.onclick = () => { document.getElementById("nb-name").value = b.dataset.nbc; };
+      document.getElementById("nb-adopt").onclick = () => {
+        let name = document.getElementById("nb-name").value.trim() || cands[0];
+        if (S.horses.some((x) => x.name === name)) name = name + "２世";
+        child.name = name;
+        S.newborn = null; S.sel = child.id; S.screen = "horse";
+        render();
+      };
+    } else S.newborn = null;
+  }
+  if (S.stars.length) {
+    $main.insertAdjacentHTML("beforeend",
+      '<div class="card"><h3>星の記録</h3>' + S.stars.map((st) =>
+        '<p class="sub" style="margin:4px 0">' + esc(st.name) + '（' + esc(st.lineage) + '）：' + st.races + '戦' + st.wins + '勝・獲得 ' + st.earnings.toLocaleString() + '万円／第' + st.week + '週に星になった</p>').join("") + '</div>');
+  }
+};
+const _renderHorse = renderHorse;
+renderHorse = function () {
+  ensureState();
+  const h = horseById(S.sel);
+  _renderHorse();
+  if (!h) return;
+  const back = document.getElementById("back");
+  if (!back) return;
+  const jk = CR_JOCKEYS[h.jockeyId || 0];
+  let html = '<div class="card"><h3>戦績と状態</h3>' +
+    '<div class="ab"><span>戦績</span><span>' + h.record.races + '戦 ' + h.record.wins + '勝（2着' + h.record.seconds + '・3着' + h.record.thirds + '）</span></div>' +
+    '<div class="ab"><span>獲得賞金</span><span>' + h.record.earnings.toLocaleString() + '万円</span></div>' +
+    '<div class="ab"><span>本来の脚質</span><span>' + esc(h.style) + '</span></div>' +
+    (h.injured > 0 ? '<div class="ab"><span>故障</span><span>休養中（あと' + h.injured + '週）</span></div>' : '') +
+    (h.retired ? '<div class="ab"><span>現役</span><span>引退済み（繁殖）</span></div>' : '') +
+    (h.history.length ? h.history.slice(0, 5).map((x) => '<p class="sub" style="margin:3px 0">第' + x.week + '週 ' + esc(x.race) + '：' + x.pos + '着（賞金' + x.prize.toLocaleString() + '万円）</p>').join("") : '<p class="sub">まだ出走していない。</p>') +
+    '</div>' +
+    '<div class="card"><h3>騎手：' + esc(jk.name) + '</h3><p class="sub">得意：' + jk.aff.join("・") + '／得意な場：' + esc(jk.course) + '／重賞の勝負強さ ' + jk.big + '／戦法 ' + jk.tactics + '／コンビ ' + (h.jockeyRaces || 0) + '戦</p>' +
+    CR_JOCKEYS.map((j, i) => '<button class="btn ' + ((h.jockeyId || 0) === i ? "sel" : "") + '" data-jk="' + i + '">' + esc(j.name) + '</button>').join("") + '</div>';
+  if (h.pedigree && (h.pedigree.sireName || h.pedigree.damName)) {
+    html += '<div class="card"><h3>血統</h3><p class="sub">父：' + esc(h.pedigree.sireName || "不明") + '<br>母：' + esc(h.pedigree.damName || "不明") + (h.inbred ? '<br><span style="color:#e8a13a">近親配合で生まれた。</span>' : '') + '</p></div>';
+  }
+  if (!h.retired) html += '<div class="card"><h3>引退</h3><p class="sub">引退すると繁殖に残る。レースには出られなくなる。</p><button class="btn danger" id="retire-btn">引退させる</button></div>';
+  back.insertAdjacentHTML("beforebegin", html);
+  for (const b of document.querySelectorAll("[data-jk]")) b.onclick = () => { h.jockeyId = Number(b.dataset.jk); h.jockeyRaces = 0; render(); };
+  const rb = document.getElementById("retire-btn");
+  if (rb) rb.onclick = () => { if (confirm(h.name + "を引退させる？ 繁殖に残る。")) { h.retired = true; render(); } };
+};
+const _renderGen = renderGen;
+renderGen = function () {
+  _renderGen();
+  const starters = CR_HORSES.filter((x) => x.starter);
+  $main.insertAdjacentHTML("beforeend",
+    '<div class="card"><h3>実在馬を迎える（1990年代）</h3><p class="sub">その年代の名馬を、最初の1頭として迎えられる。</p>' +
+    starters.map((rec) => {
+      const owned = S.horses.some((h) => h.name === rec.name) || S.stars.some((st) => st.name === rec.name);
+      return '<button class="btn" data-real="' + esc(rec.name) + '"' + (owned ? " disabled" : "") + '>' + esc(rec.name) + '（' + esc(rec.system) + '）</button>';
+    }).join("") + '</div>');
+  for (const b of document.querySelectorAll("[data-real]")) b.onclick = () => {
+    const rec = CR_HORSES.find((x) => x.name === b.dataset.real);
+    const h = adoptReal(rec);
+    S.horses.push(h);
+    S.sel = h.id; S.screen = "horse";
+    render();
+  };
+};
+
+/* ---------- 初期化 ---------- */
+ensureState();
+if (window.__coderanch) Object.assign(window.__coderanch, {
+  advanceWeek, programForWeek, eligible, buildField, simRace, forecastRace, buildCommentary,
+  makeChild, breedForecast, nickOf, inbredCheck, adoptReal, tennoRace,
+});
+render();
 </script>
 </body>
 </html>
