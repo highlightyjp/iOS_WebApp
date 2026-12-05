@@ -10551,7 +10551,11 @@ function renderHorseHD(coat) {
   }
   // ---- 模様・白斑 ----
   if (coat.pattern === "piebald") {
-    for (const [cx, cy, rx, ry] of [[45, 40, 10, 7], [63, 44, 6, 4], [74, 28, 4, 3]]) bEllipse(T, cx - rx, cy - ry, cx + rx, cy + ry, Wc, false);
+    for (const [cx, cy, rx, ry] of [[45, 40, 10, 7], [63, 44, 6, 4], [74, 28, 4, 3]]) {
+      for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
+        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 && bGet(BM, x, y)) bSet(T, x, y, Wc, false);
+      }
+    }
   }
   if (coat.pattern === "dapple") {
     const r = rng(4);
@@ -10560,8 +10564,8 @@ function renderHorseHD(coat) {
       if (bGet(BM, x, y)) { bSet(T, x, y, Hc, false); if (bGet(BM, x + 1, y)) bSet(T, x + 1, y, Hc, false); }
     }
   }
-  if (coat.marking === "star") bPoly(T, [[86, 13], [88, 14], [87, 16], [85, 15]], Wc, false);
-  if (coat.marking === "blaze") bPoly(T, [[90, 14], [92.5, 17], [93.5, 22], [91.5, 24], [89.5, 18]], Wc, false);
+  if (coat.marking === "star") { const sp = [[86, 13], [88, 14], [87, 16], [85, 15]]; for (let y = 12; y <= 17; y++) for (let x = 84; x <= 89; x++) if (bGet(BM, x, y) && ((x - 86.5) / 1.8) ** 2 + ((y - 14.5) / 1.8) ** 2 <= 1) bSet(T, x, y, Wc, false); }
+  if (coat.marking === "blaze") { for (let y = 13; y <= 25; y++) for (let x = 89; x <= 94; x++) { const cx = 91.5 + (y - 19) * 0.14, wd = 1.5 - Math.abs(y - 19) * 0.06; if (Math.abs(x - cx) <= wd && bGet(BM, x, y)) bSet(T, x, y, Wc, false); } }
   // 脚の下部：地面に着く列だけ、ひづめ（全頭）と白いくつ下（socks）
   for (let x = 0; x < 96; x++) {
     if (botY[x] < 83) continue;
