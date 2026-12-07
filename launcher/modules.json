@@ -1,6 +1,6 @@
 {
   "contract": "launcher-modules/v1",
-  "generated_at": "2026-12-07T05:30:49Z",
+  "generated_at": "2026-12-07T12:24:30Z",
   "modules": [
     {
       "color": [
@@ -80,11 +80,11 @@
         "#b08968",
         "#7f5539"
       ],
-      "desc": "アイリスワークス文庫の本棚とリーダー。全5冊をそのまま読めます",
+      "desc": "アイリスワークス文庫の本棚とリーダー（外向け版）。全4冊をそのまま読めます",
       "icon": "📚",
       "id": "bunko",
       "name": "文庫",
-      "note": "全5冊",
+      "note": "全4冊",
       "status": "ready",
       "url": "https://highlightyjp.github.io/iOS_WebApp/launcher/modules/bunko/index.html"
     }
