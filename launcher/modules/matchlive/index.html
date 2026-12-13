@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>マッチライブ</title>
+<style>
+:root{
+  --tx:#1c1c1e; --sub:#6e6e73; --bg:#f2f2f7; --card:#ffffff;
+  --glass:rgba(255,255,255,.72); --line:rgba(60,60,67,.14);
+  --ac:#db2777; --ac2:#ec4899; --chip:#e9e9ee; --badge:#fff0f6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --tx:#f2f2f7; --sub:#aeaeb2; --bg:#000000; --card:#1c1c1e;
+    --glass:rgba(28,28,30,.78); --line:rgba(235,235,245,.16);
+    --chip:#2c2c2e; --badge:#3a2430; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  font-size:15px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:20;background:var(--glass);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);padding:12px 16px 8px}
+header h1{margin:0;font-size:19px;font-weight:700}
+header .meta{color:var(--sub);font-size:12px;margin-top:2px}
+.controls{position:sticky;top:64px;z-index:19;background:var(--glass);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);padding:8px 16px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--tx);font-size:14px;font-weight:600}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;padding:6px 14px;border-radius:999px;border:none;
+  background:var(--chip);color:var(--tx);font-size:13px}
+.chips button.on{background:var(--ac);color:#fff;font-weight:600}
+.row{display:flex;gap:8px}
+.row input[type=search]{flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--tx);font-size:14px}
+.row select{padding:9px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--tx);font-size:13px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);padding-top:8px}
+main{padding:8px 16px 24px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px;
+  border:1px solid var(--line);text-align:left;width:100%;color:var(--tx);display:block}
+.card .nm{font-size:16px;font-weight:700}
+.card .sm{color:var(--sub);font-size:12.5px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bdg{background:var(--badge);color:var(--ac);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600}
+.bdg.gray{background:var(--chip);color:var(--sub);font-weight:500}
+.price{font-size:16px;font-weight:700;color:var(--ac)}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gcard{background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);text-align:left;padding:0;color:var(--tx)}
+.gcard img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--chip)}
+.gcard .ph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+  background:var(--chip);color:var(--sub);font-size:26px;font-weight:700}
+.gcard .gi{padding:8px 10px}
+.gcard .gn{font-weight:700;font-size:14.5px}
+.gcard .gs{color:var(--sub);font-size:12px}
+.more{width:100%;margin-top:16px;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--ac);font-size:14px;font-weight:600}
+.empty{color:var(--sub);text-align:center;padding:32px 0}
+#sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none}
+#sheet.open{display:block}
+#sheet .bar{position:sticky;top:0;background:var(--glass);backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line);
+  padding:12px 16px;display:flex;align-items:center;gap:12px}
+#sheet .bar .t{font-weight:700;font-size:16px;flex:1}
+#sheet .bar button{border:none;background:var(--chip);color:var(--tx);border-radius:999px;
+  width:34px;height:34px;font-size:16px}
+#sheet .body{padding:16px;max-width:760px;margin:0 auto}
+#sheet h3{font-size:14px;margin:20px 0 8px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.r,th.r{text-align:right}
+.hl td{color:var(--ac);font-weight:700}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:12.5px}
+a.btn{display:block;text-align:center;background:var(--ac);color:#fff;text-decoration:none;
+  padding:13px;border-radius:12px;font-weight:700;margin-top:16px}
+a.subbtn{display:block;text-align:center;background:var(--card);color:var(--ac);
+  border:1px solid var(--line);text-decoration:none;padding:11px;border-radius:12px;font-weight:600;margin-top:8px}
+.coupon{background:var(--badge);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+.coupon .ct{font-weight:700;color:var(--ac)}
+#gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;
+  align-items:center;justify-content:center;padding:24px}
+#gate .box{max-width:340px;text-align:center}
+#gate button{background:var(--ac);color:#fff;border:none;padding:13px 28px;border-radius:12px;
+  font-size:15px;font-weight:700;margin-top:16px;width:100%}
+.note{color:var(--sub);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="gate" style="display:none">
+  <div class="box">
+    <div style="font-size:20px;font-weight:700">マッチライブ</div>
+    <p class="note" style="font-size:13.5px">このページは成人の方向けの店舗情報です。18歳以上の方のみご利用ください。</p>
+    <button id="gateBtn">18歳以上です。入る</button>
+  </div>
+</div>
+
+<header>
+  <h1>マッチライブ</h1>
+  <div class="meta" id="metaLine">読み込み中</div>
+</header>
+
+<div class="controls">
+  <div class="tabs">
+    <button id="tabShops" class="on">店舗</button>
+    <button id="tabGirls">女性</button>
+  </div>
+  <div id="shopCtl">
+    <div class="chips" id="areaChips"></div>
+    <div class="row">
+      <input type="search" id="shopQ" placeholder="店名で探す">
+      <select id="shopSort">
+        <option value="rec">おすすめ順</option>
+        <option value="cheap">安い順</option>
+        <option value="staff">本日の出勤が多い順</option>
+      </select>
+    </div>
+  </div>
+  <div id="girlCtl" style="display:none">
+    <div class="row">
+      <input type="search" id="girlQ" placeholder="名前・店名で探す">
+    </div>
+    <label class="toggle"><input type="checkbox" id="sokuOnly"> 即ヒメ・待機中のみ</label>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<div id="sheet">
+  <div class="bar"><button id="sheetClose">×</button><div class="t" id="sheetTitle"></div></div>
+  <div class="body" id="sheetBody"></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = n => n == null ? "" : "¥" + Number(n).toLocaleString("ja-JP");
+const CDN = "https://d1ywb8dvwodsnl.cloudfront.net/files.deli-fuzoku.jp/img/shop/";
+const PAGE = 60;
+
+let shops = [], girls = null, shopByName = {};
+let tab = "shops", area = "すべて", shown = PAGE;
+
+// 年齢ゲート（この端末では1回だけ）
+if (!localStorage.getItem("ml_gate")) { $("gate").style.display = "flex"; }
+$("gateBtn").addEventListener("click", () => {
+  localStorage.setItem("ml_gate", "1"); $("gate").style.display = "none";
+});
+
+const AREAS = ["すべて", "池袋", "新宿", "大塚", "板橋"];
+$("areaChips").innerHTML = AREAS.map(a =>
+  '<button data-a="' + esc(a) + '"' + (a === "すべて" ? ' class="on"' : "") + ">" + esc(a) + "</button>").join("");
+$("areaChips").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  area = b.dataset.a; shown = PAGE;
+  document.querySelectorAll("#areaChips button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+
+function sokuCount(s) {
+  return (s.schedule.girls || []).filter(g => (g.status || "").includes("即ヒメ")).length;
+}
+function shopAreasHit(s) {
+  if (area === "すべて") return true;
+  if (area === "板橋") return (s.area_fees || []).some(f => f.area === "板橋区");
+  return (s.areas || []).includes(area);
+}
+function filteredShops() {
+  const q = $("shopQ").value.trim();
+  let list = shops.filter(s => shopAreasHit(s) && (!q || s.name.includes(q)));
+  const sort = $("shopSort").value;
+  if (sort === "cheap") list.sort((a, b) => ((a.min && a.min.jpy) || 1e9) - ((b.min && b.min.jpy) || 1e9));
+  else if (sort === "staff") list.sort((a, b) => (b.staff_today || 0) - (a.staff_today || 0));
+  else list.sort((a, b) => sokuCount(b) - sokuCount(a) || (b.staff_today || 0) - (a.staff_today || 0));
+  return list;
+}
+function shopCard(s) {
+  const sc = sokuCount(s);
+  const b = [];
+  if (sc) b.push('<span class="bdg">即ヒメ ' + sc + "人</span>");
+  if (s.staff_today != null) b.push('<span class="bdg gray">本日 ' + s.staff_today + "人出勤</span>");
+  if (s.rating) b.push('<span class="bdg gray">口コミ ' + esc(s.rating) + "</span>");
+  if ((s.coupons || []).length) b.push('<span class="bdg">クーポンあり</span>');
+  const price = s.min ? '<span class="price">' + yen(s.min.jpy) + "</span> / " + s.min.minutes + "分〜" : "料金は店舗ページで確認";
+  return '<button class="card" data-shop="' + esc(s.name) + '">' +
+    '<div class="nm">' + esc(s.name) + "</div>" +
+    '<div class="sm">' + esc((s.areas || []).join("・")) + (s.type ? " ／ " + esc(s.type) : "") + (s.hours ? " ／ " + esc(s.hours) : "") + "</div>" +
+    '<div class="sm">' + price + "</div>" +
+    (b.length ? '<div class="badges">' + b.join("") + "</div>" : "") + "</button>";
+}
+function girlPhoto(g) {
+  const s = shopByName[g.shop];
+  if (s && s.slug && g.photo) return CDN + s.slug + "/gimg/" + g.photo + "?quality=50&width=300&height=400&type=resize";
+  return "";
+}
+function girlCard(g) {
+  const p = girlPhoto(g);
+  const head = p ? '<img loading="lazy" src="' + esc(p) + '" alt="" onerror="this.style.display=\'none\'">'
+                 : '<div class="ph">' + esc((g.name || "?").slice(0, 1)) + "</div>";
+  const st = g.status ? '<span class="bdg">' + esc(g.status) + "</span>" : "";
+  return '<button class="gcard" data-shop="' + esc(g.shop) + '">' + head +
+    '<div class="gi"><div class="gn">' + esc(g.name) + (g.age ? ' <span style="color:var(--sub);font-weight:500;font-size:12.5px">' + esc(g.age) + "歳</span>" : "") + "</div>" +
+    '<div class="gs">' + esc(g.spec || "") + "</div>" +
+    '<div class="gs">' + esc(g.shop) + "</div>" + st + "</div></button>";
+}
+function filteredGirls() {
+  const q = $("girlQ").value.trim();
+  const so = $("sokuOnly").checked;
+  return girls.filter(g => (!q || g.name.includes(q) || g.shop.includes(q)) &&
+    (!so || (g.status || "").includes("即ヒメ") || (g.status || "").includes("待機中")));
+}
+function render() {
+  const m = $("main");
+  if (tab === "shops") {
+    const list = filteredShops();
+    if (!list.length) { m.innerHTML = '<div class="empty">条件に合う店舗がありません</div>'; return; }
+    m.innerHTML = list.slice(0, shown).map(shopCard).join("") +
+      (list.length > shown ? '<button class="more" id="moreBtn">もっと見る（残り' + (list.length - shown) + "件）</button>" : "");
+  } else {
+    if (!girls) { m.innerHTML = '<div class="empty">読み込み中</div>'; return; }
+    const list = filteredGirls();
+    if (!list.length) { m.innerHTML = '<div class="empty">条件に合う女性がいません</div>'; return; }
+    m.innerHTML = '<div class="ggrid">' + list.slice(0, shown).map(girlCard).join("") + "</div>" +
+      (list.length > shown ? '<button class="more" id="moreBtn">もっと見る（残り' + (list.length - shown) + "件）</button>" : "");
+  }
+  const mb = $("moreBtn");
+  if (mb) mb.addEventListener("click", () => { shown += PAGE; render(); });
+}
+$("main").addEventListener("click", e => {
+  const c = e.target.closest("[data-shop]");
+  if (c) openShop(c.dataset.shop);
+});
+function openShop(name) {
+  const s = shopByName[name]; if (!s) return;
+  $("sheetTitle").textContent = s.name;
+  let h = "";
+  h += '<div class="sm" style="color:var(--sub)">' + esc((s.areas || []).join("・")) + (s.type ? " ／ " + esc(s.type) : "") + (s.hours ? " ／ " + esc(s.hours) : "") + "</div>";
+  if ((s.genres || []).length) h += '<div class="chipset" style="margin-top:8px">' + s.genres.map(g => "<span>" + esc(g) + "</span>").join("") + "</div>";
+  if (s.tel) h += '<a class="btn" href="tel:' + esc(s.tel.replace(/[^0-9]/g, "")) + '">電話する（' + esc(s.tel) + "）</a>";
+  if (s.url) h += '<a class="subbtn" href="' + esc(s.url) + '" target="_blank" rel="noopener">店舗ページを開く</a>';
+  if ((s.coupons || []).length) {
+    h += "<h3>クーポン</h3>" + s.coupons.map(c =>
+      '<div class="coupon"><div class="ct">' + esc(c.title) + "</div><div>" + esc(c.text) + "</div></div>").join("");
+  }
+  if ((s.courses || []).length) {
+    h += "<h3>コース</h3><table>" + s.courses.map(c =>
+      "<tr><td>" + c.minutes + "分</td><td class='r'>" + yen(c.jpy) + "</td></tr>").join("") + "</table>";
+  }
+  const nf = Object.entries(s.named_fees || {});
+  if (nf.length) h += '<div class="note">' + nf.map(([k, v]) => esc(k) + " " + yen(v)).join(" ／ ") + "</div>";
+  if ((s.area_fees || []).length) {
+    h += "<h3>交通費</h3><table>" + s.area_fees.map(f =>
+      '<tr' + (f.area === "板橋区" ? ' class="hl"' : "") + "><td>" + esc(f.area) + "</td><td class='r'>" + yen(f.jpy) + "</td></tr>").join("") + "</table>";
+  }
+  if ((s.basic || []).length) {
+    h += "<h3>基本プレイ</h3><div class='chipset'>" + s.basic.map(p => "<span>" + esc(p) + "</span>").join("") + "</div>";
+  }
+  if ((s.options || []).length) {
+    h += "<h3>オプション</h3><table>" + s.options.map(o =>
+      "<tr><td>" + esc(o.name) + "</td><td class='r'>" + (o.jpy === 0 ? "無料" : yen(o.jpy)) + "</td></tr>").join("") + "</table>";
+  }
+  const sg = (s.schedule && s.schedule.girls) || [];
+  if (sg.length) {
+    h += "<h3>本日の出勤（" + esc(s.schedule.date || "") + "）</h3><table>" + sg.map(g =>
+      "<tr><td>" + esc(g.name) + (g.status ? ' <span class="bdg">' + esc(g.status) + "</span>" : "") + "</td><td class='r'>" + esc(g.time || "") + "</td></tr>").join("") + "</table>";
+  }
+  h += '<p class="note">料金・在籍はスナップショット時点の情報です。最新は店舗ページか電話で確認してください。</p>';
+  $("sheetBody").innerHTML = h;
+  $("sheet").classList.add("open");
+  $("sheet").scrollTop = 0;
+}
+$("sheetClose").addEventListener("click", () => $("sheet").classList.remove("open"));
+
+function setTab(t) {
+  tab = t; shown = PAGE;
+  $("tabShops").classList.toggle("on", t === "shops");
+  $("tabGirls").classList.toggle("on", t === "girls");
+  $("shopCtl").style.display = t === "shops" ? "" : "none";
+  $("girlCtl").style.display = t === "girls" ? "" : "none";
+  if (t === "girls" && !girls) {
+    render();
+    fetch("data/girls.json").then(r => r.json()).then(g => { girls = g; render(); })
+      .catch(() => { $("main").innerHTML = '<div class="empty">読み込めませんでした</div>'; });
+    return;
+  }
+  render();
+}
+$("tabShops").addEventListener("click", () => setTab("shops"));
+$("tabGirls").addEventListener("click", () => setTab("girls"));
+$("shopQ").addEventListener("input", () => { shown = PAGE; render(); });
+$("shopSort").addEventListener("change", () => { shown = PAGE; render(); });
+$("girlQ").addEventListener("input", () => { shown = PAGE; render(); });
+$("sokuOnly").addEventListener("change", () => { shown = PAGE; render(); });
+
+Promise.all([
+  fetch("data/shops.json").then(r => r.json()),
+  fetch("data/meta.json").then(r => r.json())
+]).then(([ss, meta]) => {
+  shops = ss; shops.forEach(s => shopByName[s.name] = s);
+  $("metaLine").textContent = meta.updated + " 時点 ／ 店舗 " + meta.shops.toLocaleString() + "件 ／ 在籍 " + meta.girls.toLocaleString() + "人";
+  render();
+}).catch(() => { $("metaLine").textContent = "データを読み込めませんでした"; });
+</script>
+</body>
+</html>

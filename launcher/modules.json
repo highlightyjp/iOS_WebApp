@@ -1,6 +1,6 @@
 {
   "contract": "launcher-modules/v1",
-  "generated_at": "2026-12-07T12:24:30Z",
+  "generated_at": "2026-12-13T02:54:37Z",
   "modules": [
     {
       "color": [
@@ -87,6 +87,19 @@
       "note": "全4冊",
       "status": "ready",
       "url": "https://highlightyjp.github.io/iOS_WebApp/launcher/modules/bunko/index.html"
+    },
+    {
+      "color": [
+        "#ec4899",
+        "#db2777"
+      ],
+      "desc": "店舗・在籍・料金をまとめて見る",
+      "icon": "🎀",
+      "id": "matchlive",
+      "name": "マッチライブ",
+      "note": "店舗1,131件・在籍26,107人（12/13時点）",
+      "status": "ready",
+      "url": "https://highlightyjp.github.io/iOS_WebApp/launcher/modules/matchlive/index.html"
     }
   ]
 }
