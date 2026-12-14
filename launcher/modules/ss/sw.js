@@ -6,7 +6,7 @@
    「全件保存」「リーダーの保存」で入れられた分を端末内に保持して、オフラインでも返す。
    build.txt だけは版の照合に使うため、絶対にキャッシュから返さない。 */
 'use strict';
-var SS_SW_BUILD = '2026-11-21-ss22';
+var SS_SW_BUILD = '2026-12-14-ss23';
 var APP_CACHE = 'ss-app-' + SS_SW_BUILD;
 var DATA_CACHE = 'ss-data-v1';
 var APP_ASSETS = ['./', 'index.html', 'fonts/aa.woff2', 'fonts/aa-mona.woff2', 'fonts/NOTICE.txt'];

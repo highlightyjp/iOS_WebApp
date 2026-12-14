@@ -234,7 +234,7 @@ input[type=search]{ width:100%; padding:13px 16px; border-radius:999px; border:1
 </div>
 <script>
 'use strict';
-var SS_BUILD = '2026-11-21-ss22';
+var SS_BUILD = '2026-12-14-ss23';
 /* 版の自己確認：公開側の build.txt が新しければ、版パラメータを付けて自分を読み直す（WebViewキャッシュ対策） */
 function checkBuild(){
   fetch('build.txt?ts=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(t){
@@ -496,6 +496,9 @@ function renderHome(){
   var searching = (($('q').value || '').trim() !== '') || stateFilter !== '' || curTags.length > 0;
   if(searching){ host.innerHTML = ''; return; }
   var rails = [];
+  var ownList = INDEX.stories.filter(function(s){ return (s.tags || []).indexOf('自作SS') >= 0; })
+    .sort(function(a, b){ return a.title < b.title ? -1 : 1; }).slice(0, 8);
+  if(ownList.length) rails.push({ title:'自作SS', items:ownList, meta:function(s){ return '自作・' + s.parts + ' 編／' + Number(s.chars || 0).toLocaleString() + ' 字'; }, resume:false, bar:true });
   var reading = INDEX.stories.filter(function(s){ var p = storyPct(s); return p > 0 && p < 100; })
     .sort(function(a, b){ return ((progress[b.id] || {}).ts || 0) - ((progress[a.id] || {}).ts || 0); }).slice(0, 8);
   if(reading.length) rails.push({ title:'続きから', items:reading, meta:function(s){ return '読みかけ ' + storyPct(s) + '%'; }, resume:true, bar:true });
@@ -793,7 +796,9 @@ function openPartSheet(){
   if(!cur) return;
   $('partList').innerHTML = cur.seq.map(function(item, i){
     if(item.type === 'gap') return '<button class="gapItem" data-jump="' + i + '">第' + item.n + '編（回収できていません）</button>';
-    return '<button data-jump="' + i + '">第' + item.n + '編' + (partSuffix(item.part) ? '（' + esc(partSuffix(item.part).replace(/^-/, '')) + '）' : '') + '</button>';
+    var ttl = '';
+    if(item.text){ var m = String(item.text).match(/^『([^』]{1,60})』/); if(m) ttl = ' 『' + esc(m[1]) + '』'; }
+    return '<button data-jump="' + i + '">第' + item.n + '編' + ttl + (partSuffix(item.part) ? '（' + esc(partSuffix(item.part).replace(/^-/, '')) + '）' : '') + '</button>';
   }).join('');
   $('partList').querySelectorAll('[data-jump]').forEach(function(b){
     b.addEventListener('click', function(){ closePartSheet(); jumpToPart(parseInt(b.getAttribute('data-jump'), 10)); });
