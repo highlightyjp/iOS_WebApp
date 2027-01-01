@@ -682,8 +682,8 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
   function render() {
     el('monthLabel').textContent = S.month < 3 ? S.months[S.month] : '1935年3月（終了）';
     var cells = [
-      { n: '石油', v: (S.res.oil / 10).toFixed(1) + ' か月', warn: S.res.oil <= 40 },
-      { n: '食糧', v: (S.res.food / 10).toFixed(1) + ' か月', warn: S.res.food <= 25 },
+      { n: '石油', v: (S.res.oil / (S.consume ? S.consume.oil : 10)).toFixed(1) + ' か月', warn: S.res.oil <= 40 },
+      { n: '食糧', v: (S.res.food / (S.consume ? S.consume.food : 10)).toFixed(1) + ' か月', warn: S.res.food <= 25 },
       { n: '維持率', v: S.maint + ' %', warn: S.maint <= 75 }
     ];
     el('strip').innerHTML = cells.map(function (c) {
@@ -726,7 +726,7 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     var p = el('endPanel'); p.style.display = 'block';
     var ach = Object.keys(S.achievements).length;
     el('endSummary').innerHTML =
-      '<p>3か月が過ぎた。実績は ' + ach + ' / 2。維持率 ' + S.maint + ' %、石油 ' + (S.res.oil / 10).toFixed(1) + ' か月分、食糧 ' + (S.res.food / 10).toFixed(1) + ' か月分、ソ連の段階は「' + S.sovietStages[S.factions.soviet.stage] + '」、米国の段階は「' + S.usaStages[S.factions.usa.stage] + '」。</p>' +
+      '<p>3か月が過ぎた。実績は ' + ach + ' / 2。維持率 ' + S.maint + ' %、石油 ' + (S.res.oil / (S.consume ? S.consume.oil : 10)).toFixed(1) + ' か月分、食糧 ' + (S.res.food / (S.consume ? S.consume.food : 10)).toFixed(1) + ' か月分、ソ連の段階は「' + S.sovietStages[S.factions.soviet.stage] + '」、米国の段階は「' + S.usaStages[S.factions.usa.stage] + '」。</p>' +
       '<p class="small">状態ハッシュ ' + E.stateHash(S) + '。続きの段（オンラインの本 GM での引き継ぎ、ターンの追加）は設計の後の段に置いてある。</p>';
   }
 
