@@ -48,6 +48,7 @@
   #tag-next6{top:424px;display:none}
   #tag-next7{top:424px;display:none}
   #tag-next8{top:424px;display:none}
+  #tag-next9{top:424px;display:none}
   /* 吹き出し */
   #bubble{position:absolute;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;display:none;max-width:216px;box-shadow:2px 3px 0 rgba(43,47,54,.2);z-index:6}
   #bubble::after{content:"";position:absolute;bottom:-9px;left:26px;border:5px solid transparent;border-top:7px solid var(--ink)}
@@ -270,6 +271,18 @@
       <text id="group-note" x="323" y="396" text-anchor="middle" font-size="10.5" fill="#6a7078">ワカが来ると、出荷が似た者同士に群れます</text>
       <text id="group-count" x="323" y="416" text-anchor="middle" font-size="12" font-weight="700" fill="#2a3a7a" style="display:none">群れ分け済み 0 件</text>
     </g>
+    <!-- 試し場（ナルの持ち場。ワカ加入後に予告として現れる、事例庫の上の海上の荷台） -->
+    <g id="trialyard" class="hotspot" tabindex="0" role="button" aria-label="試し場。中項目3.3の場面を終えるとナルが加入します" style="display:none">
+      <rect id="trial-plate" x="163" y="154" width="124" height="20" rx="6" fill="#fff" stroke="#177a6c" stroke-width="2"/>
+      <text id="trial-plate-text" x="225" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#177a6c">試し場</text>
+      <rect class="trial-board" x="175" y="222" width="100" height="11" fill="#efece4" stroke="#2b2f36" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <rect x="181" y="211" width="16" height="11" fill="#177a6c" stroke="#2b2f36" stroke-width="1.2"/>
+      <rect x="201" y="211" width="16" height="11" fill="#c49a58" stroke="#2b2f36" stroke-width="1.2"/>
+      <rect x="221" y="211" width="16" height="11" fill="#3d7ea6" stroke="#2b2f36" stroke-width="1.2"/>
+      <rect class="trial-board" x="175" y="239" width="100" height="11" fill="#efece4" stroke="#2b2f36" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <rect x="169" y="250" width="142" height="12" fill="#7d7460" stroke="#2b2f36" stroke-width="1.6"/>
+      <text id="trial-note" x="225" y="296" text-anchor="middle" font-size="10.5" fill="#6a7078" style="paint-order:stroke" stroke="#3d7ea6" stroke-width="3">ナルが来ると、出荷が試されます</text>
+    </g>
     <!-- 荷物の山（左） -->
     <g id="pile">
       <text x="86" y="600" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2b2f36">たまっている荷物</text>
@@ -377,6 +390,15 @@
       <text x="17.5" y="-17" text-anchor="middle" font-size="11" font-weight="900" fill="#2a3a7a">群</text>
       <text id="waka-name" x="0" y="-66" text-anchor="middle" font-size="11" font-weight="700" fill="#2a3a7a">ワカ</text>
     </g>
+    <!-- 住人：ナル（試し係。加入で歩いて試し場に着く） -->
+    <g id="naru" style="display:none">
+      <ellipse cx="0" cy="4" rx="13" ry="3" fill="rgba(43,47,54,.22)"/>
+      <circle cx="0" cy="-36" r="9" fill="#f0c8a0" stroke="#2b2f36" stroke-width="2"/>
+      <path d="M-8 -27 L8 -27 L10 -2 L-10 -2 Z" fill="#177a6c" stroke="#2b2f36" stroke-width="2"/>
+      <rect x="9" y="-32" width="17" height="21" fill="#fff" stroke="#2b2f36" stroke-width="1.6"/>
+      <text x="17.5" y="-17" text-anchor="middle" font-size="11" font-weight="900" fill="#177a6c">試</text>
+      <text id="naru-name" x="0" y="-66" text-anchor="middle" font-size="11" font-weight="700" fill="#177a6c">ナル</text>
+    </g>
     <!-- 住人：ハル（荷物の山と机の間を往復） -->
     <g id="haru">
       <ellipse cx="0" cy="4" rx="13" ry="3" fill="rgba(43,47,54,.22)"/>
@@ -458,6 +480,11 @@
   <div class="tagcard" id="tag-next8" role="button" tabindex="0" aria-label="次の場面：中項目3.2、四択5問。終えるとワカが加入">
     <h3>次の場面（触ると見通しが開きます）</h3>
     <p>中項目3.2「教師なし学習」<br><span class="sub">四択 5問 ・ 終えるとワカが船で加入</span></p>
+  </div>
+
+  <div class="tagcard" id="tag-next9" role="button" tabindex="0" aria-label="次の場面：中項目3.3、四択5問。終えるとナルが加入">
+    <h3>次の場面（触ると見通しが開きます）</h3>
+    <p>中項目3.3「強化学習」<br><span class="sub">四択 5問 ・ 終えるとナルが船で加入</span></p>
   </div>
 
   <div class="tagcard" id="tag-records" role="button" tabindex="0" aria-label="学習の記録：イオリの台帳">
@@ -750,6 +777,38 @@
     <div class="nextcard" id="changed8-close">場に戻る</div>
   </div>
 
+  <!-- 見通し9（ナル）：9場面を通した正答率の見通し -->
+  <div class="sheet" id="forecast9" aria-live="polite">
+    <p class="meta">見通し ・ 誰が来るかは隠しません</p>
+    <h4>この場面（中項目3.3「強化学習」 四択5問）を終えると、担当の <b>ナル</b> が船で着いて、試し場に着きます。試しては結果を見て、次の一手を直していく係です。</h4>
+    <p class="big" style="margin-top:6px">9場面を通した正答率の見通し ― いまの実測 <span id="fc9-now">0/40</span> 問</p>
+    <div class="dist" id="fc9-dist"></div>
+    <div class="dist-labels"><span id="fc9-lo"></span><span>この場面の出来で決まります</span><span id="fc9-hi"></span></div>
+    <p class="note">ナルが着くと、出荷した荷物が1件ずつ試しの記録として返り、「試し済み」として数え続けます。やってみて覚える仕事です。見通しの下限は、いまの実測そのものです。結果が出たら、見通しと実績を並べて照らします。</p>
+    <div class="startcard" id="start9-btn">場面をはじめる（5問）</div>
+  </div>
+
+  <!-- 照合9 -->
+  <div class="sheet" id="review9">
+    <p class="meta">結果の開示 ・ 見通しと実績の照合（試し）</p>
+    <h4 id="rv9-title">場面が終わりました</h4>
+    <div class="dist" id="rv9-dist"></div>
+    <div class="dist-labels"><span id="rv9-lo"></span><span></span><span id="rv9-hi"></span></div>
+    <p class="review-line" id="rv9-compare"></p>
+    <p class="review-line" id="rv9-overall"></p>
+    <div id="rv9-critiques"></div>
+    <div class="startcard" id="welcome9-btn">ナルを迎える</div>
+  </div>
+
+  <!-- 変わったこと9 -->
+  <div class="sheet" id="changed9">
+    <p class="meta">加入しました</p>
+    <h4><b>ナル</b> が場に加わりました</h4>
+    <div class="changed" id="changed9-list"></div>
+    <p class="note">次の用事は、もう吊るしてあります（右上の札）。止め時は自分で作る形です。</p>
+    <div class="nextcard" id="changed9-close">場に戻る</div>
+  </div>
+
   <!-- 学習の記録（イオリの台帳） -->
   <div class="sheet" id="records" aria-live="polite">
     <p class="meta">学習の記録 ・ イオリの台帳</p>
@@ -781,6 +840,10 @@
   var QUESTIONS6 = poolByRef('2.4', 5);
   var QUESTIONS7 = poolByRef('3.1', 5);
   var QUESTIONS8 = poolByRef('3.2', 5);
+  var QUESTIONS9 = poolByRef('3.3', 5);
+  /* 出題順の制約（DESIGN.md バッチ53の運用メモ）：g3-40（状態価値関数）と g3-41（行動価値関数）は同一セッションで近接させない。
+     ID順の先頭5問では両者が3問目・4問目で隣接するため、先頭5問の組はそのままに、並びだけ g3-42（割引率）を挟んで離す */
+  QUESTIONS9 = [QUESTIONS9[0], QUESTIONS9[1], QUESTIONS9[2], QUESTIONS9[4], QUESTIONS9[3]];
   var SCENES=[
     { label:'中項目1.1「人工知能とは」', qs:QUESTIONS1, joiner:'ミライ' },
     { label:'中項目1.2「人工知能をめぐる動向」', qs:QUESTIONS2, joiner:'サトル' },
@@ -789,7 +852,8 @@
     { label:'中項目2.3「機械学習」', qs:QUESTIONS5, joiner:'レン' },
     { label:'中項目2.4「ディープラーニング」', qs:QUESTIONS6, joiner:'ツム' },
     { label:'中項目3.1「教師あり学習」', qs:QUESTIONS7, joiner:'オシ' },
-    { label:'中項目3.2「教師なし学習」', qs:QUESTIONS8, joiner:'ワカ' }
+    { label:'中項目3.2「教師なし学習」', qs:QUESTIONS8, joiner:'ワカ' },
+    { label:'中項目3.3「強化学習」', qs:QUESTIONS9, joiner:'ナル' }
   ];
   var BASE_POWER=10;
   /* 加入1の寄与：正答数 0..5 → +4,+5,+6,+8,+9,+10（最悪でも +4 は固い） */
@@ -809,7 +873,7 @@
           phase:'idle', /* idle|forecast|quiz|review|joining|joined|forecast2(板)|quiz2(パネル)|joining2|joined2 */
           qIndex:0, correct:0, missed:[], power:BASE_POWER,
           done:0, pile:9,
-          correct1:0, correct2:0, correct3:0, correct4:0, correct5:0, correct6:0, correct7:0, correct8:0, ioriHome:false, nagiHome:false, renHome:false, tsumuHome:false, oshiHome:false, wakaHome:false, sorted:0, predicted:0, cases:0, matched:0, grouped:0,
+          correct1:0, correct2:0, correct3:0, correct4:0, correct5:0, correct6:0, correct7:0, correct8:0, correct9:0, ioriHome:false, nagiHome:false, renHome:false, tsumuHome:false, oshiHome:false, wakaHome:false, naruHome:false, sorted:0, predicted:0, cases:0, matched:0, grouped:0, tried:0,
           contaminated:0, rejected:0, defectiveSeen:0, leaked:0,
           legacyUnchecked:0, checkedDone:0, /* 加入2で確定する出荷の内訳（実測） */
           catchRate:0, catchAcc:0, pendingPower:0, pendingCatch:0,
@@ -820,7 +884,7 @@
     var saved=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');
     if(saved && saved.v===2){
       S.stage=saved.stage||0; S.power=saved.power||BASE_POWER;
-      S.correct1=saved.correct1||0; S.correct2=saved.correct2||0; S.correct3=saved.correct3||0; S.correct4=saved.correct4||0; S.correct5=saved.correct5||0; S.correct6=saved.correct6||0; S.correct7=saved.correct7||0; S.correct8=saved.correct8||0; S.sorted=saved.sorted||0; S.predicted=saved.predicted||0; S.cases=saved.cases||0; S.matched=saved.matched||0; S.grouped=saved.grouped||0;
+      S.correct1=saved.correct1||0; S.correct2=saved.correct2||0; S.correct3=saved.correct3||0; S.correct4=saved.correct4||0; S.correct5=saved.correct5||0; S.correct6=saved.correct6||0; S.correct7=saved.correct7||0; S.correct8=saved.correct8||0; S.correct9=saved.correct9||0; S.sorted=saved.sorted||0; S.predicted=saved.predicted||0; S.cases=saved.cases||0; S.matched=saved.matched||0; S.grouped=saved.grouped||0; S.tried=saved.tried||0;
       S.done=saved.done||0; S.contaminated=saved.contaminated||0;
       S.rejected=saved.rejected||0; S.catchRate=saved.catchRate||0;
       S.checkedDone=saved.checkedDone||0;
@@ -834,7 +898,7 @@
   }catch(e){}
   function save(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v:2, stage:S.stage, power:S.power, correct1:S.correct1, correct2:S.correct2, correct3:S.correct3, correct4:S.correct4, correct5:S.correct5, correct6:S.correct6, correct7:S.correct7, correct8:S.correct8, sorted:S.sorted, predicted:S.predicted, cases:S.cases, matched:S.matched, grouped:S.grouped,
+      v:2, stage:S.stage, power:S.power, correct1:S.correct1, correct2:S.correct2, correct3:S.correct3, correct4:S.correct4, correct5:S.correct5, correct6:S.correct6, correct7:S.correct7, correct8:S.correct8, correct9:S.correct9, sorted:S.sorted, predicted:S.predicted, cases:S.cases, matched:S.matched, grouped:S.grouped, tried:S.tried,
       done:S.done, contaminated:S.contaminated, rejected:S.rejected, catchRate:S.catchRate,
       legacyUnchecked:S.legacyUnchecked, checkedDone:S.checkedDone
     })); }catch(e){}
@@ -1020,7 +1084,7 @@
         if(S.catchAcc>=1){ S.catchAcc-=1; S.rejected++; satoruCatchFx(); }
         else { S.done++; S.contaminated++; S.leaked++; }
       } else { S.done++; S.contaminated++; S.leaked++; }
-    } else { S.done++; if(S.stage>=2) S.checkedDone++; /* 検品を通った出荷は「点検済み」として数える */ if(S.stage>=4){ S.sorted++; updateSortCount(); } /* ナギ加入後の出荷は荷札つき＝仕分け済み */ if(S.stage>=5){ S.predicted++; updateLearnCount(); } /* レン加入後の出荷は予測メモつき */ if(S.stage>=6){ S.cases++; updateCaseCount(); } /* ツム加入後の出荷は事例として事例庫に溜まる */ if(S.stage>=7){ S.matched++; updateTeachCount(); } /* オシ加入後の出荷は見本と照合済み */ if(S.stage>=8){ S.grouped++; updateGroupCount(); } /* ワカ加入後の出荷は群れ分け済み */ }
+    } else { S.done++; if(S.stage>=2) S.checkedDone++; /* 検品を通った出荷は「点検済み」として数える */ if(S.stage>=4){ S.sorted++; updateSortCount(); } /* ナギ加入後の出荷は荷札つき＝仕分け済み */ if(S.stage>=5){ S.predicted++; updateLearnCount(); } /* レン加入後の出荷は予測メモつき */ if(S.stage>=6){ S.cases++; updateCaseCount(); } /* ツム加入後の出荷は事例として事例庫に溜まる */ if(S.stage>=7){ S.matched++; updateTeachCount(); } /* オシ加入後の出荷は見本と照合済み */ if(S.stage>=8){ S.grouped++; updateGroupCount(); } /* ワカ加入後の出荷は群れ分け済み */ if(S.stage>=9){ S.tried++; updateTrialCount(); } /* ナル加入後の出荷は試し済み */ }
     renderPile();
     save();
   }
@@ -1101,6 +1165,11 @@
     if(S.wakaHome && typeof wakaEl!=='undefined' && wakaEl){
       var wbob=Math.abs(Math.sin(s*2+6))*1.5;
       wakaEl.setAttribute('transform','translate(323,'+(352-wbob).toFixed(1)+')');
+    }
+    /* ナルも運ばない。試し場の荷台の上で小さく揺れているだけ */
+    if(S.naruHome && typeof naruEl!=='undefined' && naruEl){
+      var nrbob=Math.abs(Math.sin(s*2+7))*1.5;
+      naruEl.setAttribute('transform','translate(225,'+(248-nrbob).toFixed(1)+')');
     }
     requestAnimationFrame(frame);
   }
@@ -1227,7 +1296,7 @@
   qNext.addEventListener('click', function(){
     sndSelect();
     if(S.qIndex<curQs().length-1){ S.qIndex++; showQuestion(); }
-    else { quizEl.classList.remove('show'); if(cur===2) openReview3(); else if(cur===3) openReview4(); else if(cur===4) openReview5(); else if(cur===5) openReview6(); else if(cur===6) openReview7(); else if(cur===7) openReview8(); else openReview(); }
+    else { quizEl.classList.remove('show'); if(cur===2) openReview3(); else if(cur===3) openReview4(); else if(cur===4) openReview5(); else if(cur===5) openReview6(); else if(cur===6) openReview7(); else if(cur===7) openReview8(); else if(cur===8) openReview9(); else openReview(); }
   });
 
   /* ===== 場面2（型替え）：検品パネル。場が見えたまま解き、見通しは実測で狭まる ===== */
@@ -1600,7 +1669,7 @@
     for(var k=0;k<=5;k++) bars.push([Math.round((C+k)/15*100), 12+k*7]);
     return bars;
   }
-  function totalCorrect(){ return S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8; }
+  function totalCorrect(){ return S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8+S.correct9; }
   function totalMissed(){ return 5*Math.max(S.stage,3)-totalCorrect(); }
   var forecast3El=document.getElementById('forecast3');
   function openForecast3(){
@@ -1709,6 +1778,7 @@
       (S.stage>=6? '<p class="review-line">中項目2.4「ディープラーニング」：正答 <b>'+S.correct6+'/5</b>（担当 ツム）</p>' : '')+
       (S.stage>=7? '<p class="review-line">中項目3.1「教師あり学習」：正答 <b>'+S.correct7+'/5</b>（担当 オシ）</p>' : '')+
       (S.stage>=8? '<p class="review-line">中項目3.2「教師なし学習」：正答 <b>'+S.correct8+'/5</b>（担当 ワカ）</p>' : '')+
+      (S.stage>=9? '<p class="review-line">中項目3.3「強化学習」：正答 <b>'+S.correct9+'/5</b>（担当 ナル）</p>' : '')+
       '<p class="review-line">合計：正答 <b>'+totalCorrect()+'/'+(5*Math.max(S.stage,3))+'</b> ・ 宿題（落とした単元） <b>'+totalMissed()+' 件</b></p>';
     document.getElementById('rec-note').innerHTML='記録はイオリが台帳に残します。落とした単元の批評は、検品メモ（サトル）と各場面の照合にあります。';
     recordsEl.classList.add('show');
@@ -2245,20 +2315,127 @@
     say('ワカが着いた。これで8人だ', 150, 470);
     save();
     document.getElementById('tag-next8').style.display='none';
-    document.getElementById('nextjoin').innerHTML='次の用事：見直しの札<small>落とした単元の復習<br>担当はミライとサトルとイオリとナギとレンとツムとオシとワカ</small>';
+    document.getElementById('trialyard').style.display='block';
+    document.getElementById('nextjoin').innerHTML='次の仲間：ナル<small>中項目3.3「強化学習」担当<br>あと1場面で加入</small>';
     setTimeout(function(){
       document.getElementById('tag-records').style.display='block';
-      document.getElementById('tag-next2').style.display='block';
+      document.getElementById('tag-next9').style.display='block';
       document.getElementById('changed8-list').innerHTML=
         '・<b>群れ場が常設された。</b>出荷した荷物が似た者同士に群れ分けされ、「群れ分け済み」として数えられ続ける（いま <b>'+S.grouped+' 件</b>、出荷のたびに増える）<br>'+
         '・記録棚の数字も8場面分に更新された：正答 <b>'+totalCorrect()+'/40</b> ・ 宿題 <b>'+totalMissed()+' 件</b><br>'+
         '・落とした単元は、群れ場と記録棚の両方に宿題として残る<br>'+
-        '・次の用事（見直し＝復習）が吊るされた';
+        '・次の仲間（ナル＝中項目3.3「強化学習」）が吊るされた';
       changed8El.classList.add('show');
     }, 1200);
   }
   document.getElementById('changed8-close').addEventListener('click', function(){
     sndSelect(); changed8El.classList.remove('show'); S.phase='joined8';
+  });
+
+  /* ===== 場面9（ナル）：見通しは9場面通しの正答率。加入で試しが常設される ===== */
+  var naruEl=document.getElementById('naru');
+  function rateBars9(){
+    var C=S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8, bars=[];
+    for(var k=0;k<=5;k++) bars.push([Math.round((C+k)/45*100), 12+k*7]);
+    return bars;
+  }
+  /* 試し場には数え上げ専用の行を置く場所が無いため、記録棚と同じく注記の行が数え上げを兼ねる */
+  function updateTrialCount(){
+    document.getElementById('trial-note').textContent='試し済み '+S.tried+' 件';
+  }
+  function solidifyTrial(){
+    document.querySelectorAll('.trial-board').forEach(function(b){
+      b.removeAttribute('stroke-dasharray'); b.setAttribute('fill','#a9cdc0');
+    });
+    document.getElementById('naru-name').style.display='none';
+    document.getElementById('trial-plate-text').textContent='試し場・ナル';
+    updateTrialCount();
+  }
+  var forecast9El=document.getElementById('forecast9');
+  function openForecast9(){
+    if(S.stage!==8) return;
+    S.phase='forecast9';
+    var C=S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8, bars=rateBars9();
+    document.getElementById('fc9-now').textContent=C+'/40';
+    document.getElementById('fc9-lo').textContent='最悪側 '+bars[0][0]+'%';
+    document.getElementById('fc9-hi').textContent='良い側 '+bars[5][0]+'%';
+    drawDist(document.getElementById('fc9-dist'), bars, null, bars[0][0]);
+    forecast9El.classList.add('show');
+    sndSelect();
+  }
+  document.getElementById('tag-next9').addEventListener('click', openForecast9);
+  document.getElementById('trialyard').addEventListener('click', openForecast9);
+  document.getElementById('start9-btn').addEventListener('click', function(){
+    sndSelect(); forecast9El.classList.remove('show'); startScene(8);
+  });
+  var review9El=document.getElementById('review9');
+  function openReview9(){
+    S.phase='review9';
+    S.correct9=S.correct;
+    var bars=rateBars9(), R=Math.round(totalCorrect()/45*100);
+    drawDist(document.getElementById('rv9-dist'), bars, R, bars[0][0]);
+    document.getElementById('rv9-lo').textContent='最悪側 '+bars[0][0]+'%';
+    document.getElementById('rv9-hi').textContent='良い側 '+bars[5][0]+'%';
+    document.getElementById('rv9-compare').innerHTML=
+      '見通しは <b>'+bars[0][0]+'〜'+bars[5][0]+'%</b>。実績は <b>'+R+'%</b>（45問中 '+totalCorrect()+' 問）。'+
+      (S.correct>=4? 'この場面は良い側で取れました。': S.correct>=2? '見通しの幅の内側です。':'最悪側に近い結果です。下限は割っていません。');
+    var overall9={
+      5:'批評：試すたびに手が覚えている。狙って当てる段階に入った。',
+      4:'批評：よく試せている。落とした1問は、試し場の最初の宿題になる。',
+      3:'批評：半分は取れた。試して直す回し方は、場の荷物で続けられる。',
+      2:'批評：まだ当てずっぽうが多い。落とした分は全部、試し場の宿題として残る。',
+      1:'批評：今日は手探りだった。何を試して何が返ったかは、全部残った。',
+      0:'批評：全問落とした。それでも、試した分だけ記録は残った。次の試しの材料になる。'
+    };
+    document.getElementById('rv9-overall').textContent=overall9[S.correct];
+    fillCritiques(document.getElementById('rv9-critiques'), 'ナル');
+    review9El.classList.add('show');
+  }
+  var changed9El=document.getElementById('changed9');
+  document.getElementById('welcome9-btn').addEventListener('click', function(){
+    review9El.classList.remove('show');
+    S.phase='joining9';
+    sndJoin();
+    say('船で着きました、ナルです。試しをやります', 60, 470);
+    ferryArrive(function(){
+      naruEl.style.display='block';
+      var start=performance.now(), dur=2000, fromX=41, fromY=452, toX=225, toY=248;
+      var naruWalk={ dy:-66 };
+      carriers=[];
+      function walk(now){
+        var p=Math.min((now-start)/dur,1);
+        var x=fromX+(toX-fromX)*p, y=fromY+(toY-fromY)*p;
+        var bob=Math.abs(Math.sin(now/90))*3;
+        naruEl.setAttribute('transform','translate('+x.toFixed(1)+','+(y-bob).toFixed(1)+')');
+        applyName(document.getElementById('naru-name'), naruWalk, x, y, []);
+        if(p<1){ requestAnimationFrame(walk); }
+        else { finishJoin9(); }
+      }
+      requestAnimationFrame(walk);
+    });
+  });
+  function finishJoin9(){
+    S.stage=9; S.naruHome=true;
+    carriers=[haru, mirai];
+    solidifyTrial();
+    solidifyShelf();
+    say('ナルが着いた。これで9人だ', 150, 470);
+    save();
+    document.getElementById('tag-next9').style.display='none';
+    document.getElementById('nextjoin').innerHTML='次の用事：見直しの札<small>落とした単元の復習<br>担当はミライとサトルとイオリとナギとレンとツムとオシとワカとナル</small>';
+    setTimeout(function(){
+      document.getElementById('tag-records').style.display='block';
+      document.getElementById('tag-next2').style.display='block';
+      document.getElementById('changed9-list').innerHTML=
+        '・<b>試し場が常設された。</b>出荷した荷物が試しの記録として返り、「試し済み」として数えられ続ける（いま <b>'+S.tried+' 件</b>、出荷のたびに増える）<br>'+
+        '・記録棚の数字も9場面分に更新された：正答 <b>'+totalCorrect()+'/45</b> ・ 宿題 <b>'+totalMissed()+' 件</b><br>'+
+        '・落とした単元は、試し場と記録棚の両方に宿題として残る<br>'+
+        '・次の用事（見直し＝復習）が吊るされた';
+      changed9El.classList.add('show');
+    }, 1200);
+  }
+  document.getElementById('changed9-close').addEventListener('click', function(){
+    sndSelect(); changed9El.classList.remove('show'); S.phase='joined9';
   });
 
   /* ===== 加入済みで読み込まれた場合 ===== */
@@ -2275,7 +2452,7 @@
     document.getElementById('tag-scene').style.display='none';
     document.getElementById('stand').style.display='block';
   }
-  if(S.stage>=8){
+  if(S.stage>=9){
     applyMiraiJoinedVisuals();
     satoruEl.style.display='block';
     S.satoruHome=true;
@@ -2305,9 +2482,49 @@
     wakaEl.style.display='block';
     S.wakaHome=true;
     solidifyGroup();
+    document.getElementById('trialyard').style.display='block';
+    naruEl.style.display='block';
+    S.naruHome=true;
+    solidifyTrial();
     document.getElementById('tag-records').style.display='block';
     document.getElementById('tag-next2').style.display='block';
-    document.getElementById('nextjoin').innerHTML='次の用事：見直しの札<small>落とした単元の復習<br>担当はミライとサトルとイオリとナギとレンとツムとオシとワカ</small>';
+    document.getElementById('nextjoin').innerHTML='次の用事：見直しの札<small>落とした単元の復習<br>担当はミライとサトルとイオリとナギとレンとツムとオシとワカとナル</small>';
+    S.phase='joined9';
+    renderQuality();
+  } else if(S.stage>=8){
+    applyMiraiJoinedVisuals();
+    satoruEl.style.display='block';
+    S.satoruHome=true;
+    solidifyStand();
+    engraveStandResult();
+    document.getElementById('shelf').style.display='block';
+    ioriEl.style.display='block';
+    S.ioriHome=true;
+    solidifyShelf();
+    document.getElementById('sortyard').style.display='block';
+    nagiEl.style.display='block';
+    S.nagiHome=true;
+    solidifySort();
+    document.getElementById('learnyard').style.display='block';
+    renEl.style.display='block';
+    S.renHome=true;
+    solidifyLearn();
+    document.getElementById('caseyard').style.display='block';
+    tsumuEl.style.display='block';
+    S.tsumuHome=true;
+    solidifyCase();
+    document.getElementById('teachyard').style.display='block';
+    oshiEl.style.display='block';
+    S.oshiHome=true;
+    solidifyTeach();
+    document.getElementById('groupyard').style.display='block';
+    wakaEl.style.display='block';
+    S.wakaHome=true;
+    solidifyGroup();
+    document.getElementById('trialyard').style.display='block';
+    document.getElementById('tag-records').style.display='block';
+    document.getElementById('tag-next9').style.display='block';
+    document.getElementById('nextjoin').innerHTML='次の仲間：ナル<small>中項目3.3「強化学習」担当<br>あと1場面で加入</small>';
     S.phase='joined8';
     renderQuality();
   } else if(S.stage>=7){
@@ -2466,7 +2683,8 @@
              correct5:S.correct5, renJoined:S.stage>=5, predicted:S.predicted,
              correct6:S.correct6, tsumuJoined:S.stage>=6, cases:S.cases,
              correct7:S.correct7, oshiJoined:S.stage>=7, matched:S.matched,
-             correct8:S.correct8, wakaJoined:S.stage>=8, grouped:S.grouped, totalCorrect:(S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8),
+             correct8:S.correct8, wakaJoined:S.stage>=8, grouped:S.grouped,
+             correct9:S.correct9, naruJoined:S.stage>=9, tried:S.tried, totalCorrect:(S.correct1+S.correct2+S.correct3+S.correct4+S.correct5+S.correct6+S.correct7+S.correct8+S.correct9),
              done:S.done, pile:S.pile, contaminated:S.contaminated, rejected:S.rejected,
              defectiveSeen:S.defectiveSeen, leaked:S.leaked,
              scene2StartContaminated:S.scene2StartContaminated,
