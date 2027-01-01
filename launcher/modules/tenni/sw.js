@@ -1,5 +1,5 @@
 // テンニ オフライン版：開いた一式をキャッシュし、機内モードでも開けるようにする
-const CACHE = 'tenni-v3';
+const CACHE = 'tenni-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './sw.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
