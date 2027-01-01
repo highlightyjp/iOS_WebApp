@@ -67,7 +67,7 @@
       <div id="factionBox"></div>
       <table id="nodeTable"></table>
       <div class="row" id="achRow" style="margin-top:6px"></div>
-      <div class="small" style="margin-top:6px">転移したもの：日本本土・国民と国家機関・自衛隊・在外資産（転移台帳 tenni-ledger/v1）。朝鮮・台湾・満州は1935年側に残った。</div>
+      <div class="small" style="margin-top:6px">転移したもの：日本本土・国民と国家機関・自衛隊（軍全体）・在外資産（転移台帳 tenni-ledger/v2）。朝鮮・台湾・満州は1935年側に残り、軍だけが消えて空白が生じた。</div>
     </details>
   </section>
 
@@ -78,7 +78,7 @@
       <button class="ghost" id="writeBtn">自分で書く</button>
     </div>
     <div id="writeBox" style="display:none">
-      <input id="intentBox" type="text" placeholder="例：関東軍と交渉する（音声入力でもよい）">
+      <input id="intentBox" type="text" placeholder="例：ソ連と折衝する（音声入力でもよい）">
       <div class="row"><button id="interpretBtn">この指示で進める</button></div>
     </div>
     <div id="gmLine"></div>
@@ -177,268 +177,102 @@ if (typeof module !== "undefined") module.exports = TENNI_DATA;
 
 </script>
 <script>
-// テンニ最小縦切り エンジン（決定論・整数演算）
-// 状態の持ち主はエンジンだけ。転移台帳は閉じた登録表で、ゲーム中に増えない。
+// テンニ 最小縦切りエンジン（ゲーム開発部）
+// 凍結した設計（DESIGN-PROPOSAL.md v1.0＋変更4＝前提の確定）の最小実装。
+// 前提（代表の確定 2027-01-02）：軍全体が入れ替わる。関東軍は存在しない。
+// 満州と朝鮮には軍の空白が生じ、ソ連（極東）が試探に来る。
+// 状態の持ち主はエンジンだけ。計算は整数演算とシード固定の乱数で決定論。
+// 実体の名前と指標は共有写し（B'、版固定）から引く。LLM は核に入れない（エンジン版の試作）。
 'use strict';
 
-function fnv1a(str) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = (h * 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
-function mulberry32(seed) {
+const VERSION = 'tenni-slice/v2';
+const MONTHS = ['1935年1月', '1935年2月', '1935年3月'];
+const SLICE_TURNS = 3;
+
+// 転移台帳（閉じた登録表。ゲーム中に増えない）
+const TRANSFER_LEDGER = {
+  version: 'tenni-ledger/v2',
+  transferred: ['日本本土', '国民と国家機関', '自衛隊（軍全体。現代の軍は丸ごと転移した）', '在外資産'],
+  notTransferred: ['朝鮮・台湾・満州など本土の外の土地と、そこに暮らす1935年側の人々と行政機構（軍だけが入れ替わりで消え、空白が生じた）'],
+  rule: '台帳は閉じた登録表であり、ゲーム中に実体は増えない。'
+};
+
+// 初期資源は凍結設計＋研究部の桁で置く（石油は全体で約8か月分、食糧は石油より時計が速い）。
+// 共有写しの gameStock は WW 側の単位（万kL等）であり月数の物差しが違うため、月数への換算には使わない。
+const INITIAL = {
+  res: { oil: 80, food: 45, industry: 100 },      // 備蓄は「か月分×10」で持つ
+  consume: { oil: 10, food: 12 },                  // 1ターンの消費
+  maint: 100, maintDecay: 3, techProgress: 0,
+  convertMaint: 0, convertFood: 0,
+  gov: 70,
+  soviet: { probe: 25, talks: 0, stage: 0 },       // 試探度と交渉の回数
+  usa: { alert: 20, stage: 0 },
+  nodes: [
+    { id: 'mainland', name: '本土', controller: '現代日本', control: 85, garrison: 60 },
+    { id: 'korea', name: '朝鮮', controller: '1935年側の行政機構（軍は空白）', control: 55, garrison: 0 },
+    { id: 'manchuria', name: '満州', controller: '空白（旧軍の消滅）', control: 25, garrison: 0 }
+  ]
+};
+const SOVIET_STAGES = ['静観', '試探', '国境の圧力', '介入の構え'];
+const USA_STAGES = ['静観', '注視', '抗議', '制裁の検討'];
+const ACHIEVEMENTS = {
+  'maint-stop': '止めた手：維持率の逓減を初めて止めた',
+  'vacuum': '空白を埋めた：満州の統制を回復するか、ソ連を交渉の席に着かせた'
+};
+
+// 決定的乱数（mulberry32）
+function rng(seed) {
   let a = seed >>> 0;
   return function () {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-// 転移台帳（版つき・閉じた登録表）
-const LEDGER_VERSION = 'tenni-ledger/v1';
-const TRANSFER_LEDGER = [
-  { id: 'jp-mainland', name: '日本本土（2026年の国土）', kind: 'territory' },
-  { id: 'jp-people', name: '国民と国家機関', kind: 'entity' },
-  { id: 'jsdf', name: '自衛隊と装備', kind: 'entity' },
-  { id: 'assets-abroad', name: '在外資産', kind: 'entity' }
-];
-// 1935年側に残ったもの（転移していない）
-const NOT_TRANSFERRED = ['朝鮮', '台湾', '満州（関東軍と満洲国）'];
+function createGame(seed, data) {
+  const S = {
+    version: VERSION, seed: seed, month: 0,
+    months: MONTHS.slice(),
+    res: JSON.parse(JSON.stringify(INITIAL.res)),
+    consume: JSON.parse(JSON.stringify(INITIAL.consume)),
+    maint: INITIAL.maint, maintDecay: INITIAL.maintDecay, techProgress: INITIAL.techProgress,
+    convertMaint: 0, convertFood: 0,
+    factions: {
+      gov: { cohesion: INITIAL.gov },
+      soviet: JSON.parse(JSON.stringify(INITIAL.soviet)),
+      usa: JSON.parse(JSON.stringify(INITIAL.usa))
+    },
+    sovietStages: SOVIET_STAGES, usaStages: USA_STAGES,
+    nodes: JSON.parse(JSON.stringify(INITIAL.nodes)),
+    achievements: {}, history: []
+  };
+  if (data && data.nations) S.dataNations = data.nations;
+  return S;
+}
 
-const CRITICAL = { oil: 30, food: 15, maint: 70, kantoSeat: 60, kantoRift: 20 };
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+function stageOf(v, thresholds) {
+  let s = 0;
+  thresholds.forEach(function (t, i) { if (v >= t) s = i + 1; });
+  return s;
+}
 
 const ACTIONS = {
-  deploy:    { label: '配備', targets: ['manchuria', 'korea', 'mainland'] },
-  negotiate: { label: '交渉', targets: ['kanto', 'usa'] },
+  deploy: { label: '配備', targets: ['manchuria', 'korea'] },
+  negotiate: { label: '交渉', targets: ['soviet', 'usa'] },
   stockpile: { label: '備蓄の確保', targets: ['oil', 'food'] },
-  convert:   { label: '生産転換', targets: ['maint', 'food'] },
-  tech:      { label: '技術移植', targets: ['maint'] },
-  observe:   { label: '静観', targets: ['none'] }
+  convert: { label: '生産転換', targets: ['maint', 'food'] },
+  tech: { label: '技術移植', targets: ['maint'] },
+  observe: { label: '静観', targets: ['none'] }
 };
 const TARGET_LABEL = {
-  manchuria: '満州', korea: '朝鮮', mainland: '本土',
-  kanto: '関東軍', usa: '米国', oil: '石油', food: '食糧', maint: '維持', none: '—'
+  manchuria: '満州', korea: '朝鮮', soviet: 'ソ連', usa: '米国',
+  oil: '石油', food: '食糧', maint: '維持', none: '—'
 };
 
-function createGame(seed, data) {
-  // 備蓄の初期値は「月数」で持つ（凍結設計＋研究部の桁：石油は全体で約8か月、食糧は自給率38%の構造）。
-  // 共有写しの resourceBaselines は WW 側の単位（万kL等）で組まれているため、月数への換算はこちら側の版として置く。
-  const oilStock = 80;   // 8.0 か月分
-  const foodStock = 45;  // 専用備蓄と流入を合わせた持ち（時計は石油より速く進む）
-  return {
-    version: 'tenni-slice/v1',
-    seed: seed >>> 0,
-    month: 0, // 0=1935-01
-    months: ['1935年1月', '1935年2月', '1935年3月'],
-    // 資源：備蓄は「月数×10」の整数、工業力は点
-    res: { oil: oilStock, food: foodStock, industry: 100 },
-    maint: 100,          // 現代装備の維持率 %
-    maintDecay: 3,       // 月ごとの逓減（%）
-    techProgress: 0,     // 技術移植の進み 0..100
-    convertMaint: 0,     // 生産転換（維持）の段
-    foodInflowBonus: 0,  // 生産転換（食糧）の恒常加算（月数×10）
-    factions: {
-      gov:   { name: '政府', cohesion: 60 },
-      kanto: { name: '関東軍', attitude: 35 },
-      usa:   { name: '米国', alert: 20, stage: 0 }
-    },
-    usaStages: ['様子見', '抗議', '軍備決定'],
-    nodes: [
-      { id: 'mainland', name: '本土', controller: '政府', control: 100, garrison: 40, base: 80 },
-      { id: 'korea', name: '朝鮮', controller: '朝鮮軍（1935年側）', control: 70, garrison: 20, base: 40 },
-      { id: 'manchuria', name: '満州', controller: '関東軍・満洲国', control: 55, garrison: 30, base: 30 }
-    ],
-    achievements: {},    // id -> 解除した月
-    history: [],         // ターンごとの記録（差分の列）
-    lastViewpoints: []   // 視点回転用
-  };
-}
-
-function snapshot(S) {
-  return JSON.stringify({
-    m: S.month, r: S.res, mt: S.maint, md: S.maintDecay, tp: S.techProgress,
-    f: { g: S.factions.gov.cohesion, k: S.factions.kanto.attitude, u: S.factions.usa.alert, us: S.factions.usa.stage },
-    n: S.nodes.map(function (n) { return [n.control, n.garrison]; }),
-    a: Object.keys(S.achievements).sort()
-  });
-}
-function stateHash(S) { return fnv1a(snapshot(S)).toString(16); }
-
-function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
-
-function diff(list, kind, label, from, to, crossed) {
-  if (from !== to) list.push({ kind: kind, label: label, from: from, to: to, crossed: !!crossed });
-}
-
-// 関東軍の手番（効用AI：意図の束から効用で選ぶ）
-function kantoMove(S, rng, playerAction, diffs) {
-  const att = S.factions.kanto.attitude;
-  const intents = [
-    { id: 'consolidate', label: '満州の統制を強める', w: 30 + (100 - att) / 2 },
-    { id: 'watch', label: '様子を見る', w: 30 + att / 2 },
-    { id: 'press', label: '中央へ要求を出す', w: 20 + (att < 40 ? 20 : 0) }
-  ];
-  let total = 0; intents.forEach(function (i) { total += i.w; });
-  let roll = rng() * total, picked = intents[0];
-  for (let i = 0; i < intents.length; i++) { roll -= intents[i].w; if (roll <= 0) { picked = intents[i]; break; } }
-  const man = S.nodes[2];
-  if (picked.id === 'consolidate') {
-    const from = man.control;
-    man.control = clamp(man.control + 6, 0, 100);
-    diff(diffs, 'node', '満州の統制度（関東軍の動き）', from, man.control, false);
-  } else if (picked.id === 'press') {
-    const from = S.factions.gov.cohesion;
-    const delta = (playerAction && playerAction.type === 'negotiate' && playerAction.target === 'kanto') ? 2 : -4;
-    S.factions.gov.cohesion = clamp(S.factions.gov.cohesion + delta, 0, 100);
-    diff(diffs, 'faction', '政府の結束', from, S.factions.gov.cohesion, false);
-  }
-  return picked.label;
-}
-
-const ACHIEVEMENTS = {
-  'maint-stop': '維持率の逓減を初めて止めた',
-  'kanto-seat': '関東軍が交渉の席に着いた'
-};
-
-function applyTurn(S, action) {
-  if (S.month >= 3) return { ok: false, reason: '縦切りは3ターンまで' };
-  if (!ACTIONS[action.type]) return { ok: false, reason: '行動が無い' };
-  if (ACTIONS[action.type].targets.indexOf(action.target) < 0) return { ok: false, reason: '対象が合わない' };
-  const rng = mulberry32(S.seed + (S.month + 1) * 7919);
-  const diffs = [];
-  const indBefore = S.res.industry;
-  const before = {
-    oil: S.res.oil, food: S.res.food, maint: S.maint,
-    att: S.factions.kanto.attitude, alert: S.factions.usa.alert, stage: S.factions.usa.stage
-  };
-
-  // 1) プレイヤーの行動
-  if (action.type === 'deploy') {
-    const node = S.nodes.filter(function (n) { return n.id === action.target; })[0];
-    const gc = node.garrison, cc = node.control;
-    node.garrison = clamp(node.garrison + 15, 0, 100);
-    node.control = clamp(node.control + 8, 0, 100);
-    diff(diffs, 'node', node.name + 'の駐留', gc, node.garrison, false);
-    diff(diffs, 'node', node.name + 'の統制度', cc, node.control, false);
-    S.res.industry -= 10;
-    if (action.target === 'manchuria') {
-      const a0 = S.factions.kanto.attitude;
-      S.factions.kanto.attitude = clamp(a0 - 3, 0, 100);
-      diff(diffs, 'faction', '関東軍の態度', a0, S.factions.kanto.attitude, false);
-    }
-    const al0 = S.factions.usa.alert;
-    S.factions.usa.alert = clamp(al0 + 6, 0, 100);
-    diff(diffs, 'faction', '米国の警戒度', al0, S.factions.usa.alert, false);
-  } else if (action.type === 'negotiate') {
-    S.res.industry -= 5;
-    if (action.target === 'kanto') {
-      const a0 = S.factions.kanto.attitude;
-      let gain = 12 + Math.floor(rng() * 7);
-      if (S.month === 2) gain += 6; // 3月は機が熟す
-      S.factions.kanto.attitude = clamp(a0 + gain, 0, 100);
-      diff(diffs, 'faction', '関東軍の態度', a0, S.factions.kanto.attitude, S.factions.kanto.attitude >= CRITICAL.kantoSeat && a0 < CRITICAL.kantoSeat);
-    } else {
-      const al0 = S.factions.usa.alert;
-      S.factions.usa.alert = clamp(al0 - 8, 0, 100);
-      diff(diffs, 'faction', '米国の警戒度', al0, S.factions.usa.alert, false);
-    }
-  } else if (action.type === 'stockpile') {
-    S.res.industry -= 12;
-    if (action.target === 'oil') {
-      const v0 = S.res.oil; S.res.oil += 15;
-      diff(diffs, 'resource', '石油備蓄', v0, S.res.oil, false);
-    } else {
-      const v0 = S.res.food; S.res.food += 12;
-      diff(diffs, 'resource', '食糧備蓄', v0, S.res.food, false);
-    }
-  } else if (action.type === 'convert') {
-    S.res.industry -= 8;
-    if (action.target === 'maint') {
-      S.convertMaint += 1;
-      const d0 = S.maintDecay;
-      S.maintDecay = Math.max(1, S.maintDecay - 1);
-      diff(diffs, 'maint', '維持率の逓減幅', d0, S.maintDecay, false);
-    } else {
-      S.foodInflowBonus += 3;
-      diff(diffs, 'resource', '食糧の月次流入', 0, S.foodInflowBonus, false);
-    }
-  } else if (action.type === 'tech') {
-    S.res.industry -= 10;
-    const p0 = S.techProgress;
-    S.techProgress = clamp(S.techProgress + 50, 0, 100);
-    diff(diffs, 'maint', '技術移植の進み', p0, S.techProgress, S.techProgress >= 100 && p0 < 100);
-    if (S.techProgress >= 100 && p0 < 100) {
-      S.maintDecay = 0; // 国産化の初成果で逓減が止まる
-    }
-  } else if (action.type === 'observe') {
-    const al0 = S.factions.usa.alert;
-    S.factions.usa.alert = clamp(al0 - 2, 0, 100);
-    diff(diffs, 'faction', '米国の警戒度', al0, S.factions.usa.alert, false);
-    const c0 = S.factions.gov.cohesion;
-    S.factions.gov.cohesion = clamp(c0 + 2, 0, 100);
-    diff(diffs, 'faction', '政府の結束', c0, S.factions.gov.cohesion, false);
-  }
-
-  diff(diffs, 'resource', '工業力', indBefore, S.res.industry, false);
-
-  // 2) 月次の流れ（備蓄の消費と維持率の逓減）
-  const oil0 = S.res.oil, food0 = S.res.food;
-  S.res.oil = clamp(S.res.oil - 10, 0, 999);
-  S.res.food = clamp(S.res.food - 10 + 6 + S.foodInflowBonus, 0, 999); // 自給と流入で一部戻る。食糧の時計は速い
-  diff(diffs, 'resource', '石油備蓄（月次の消費）', oil0, S.res.oil, S.res.oil <= CRITICAL.oil && oil0 > CRITICAL.oil);
-  diff(diffs, 'resource', '食糧備蓄（月次の消費）', food0, S.res.food, S.res.food <= CRITICAL.food && food0 > CRITICAL.food);
-  const maint0 = S.maint;
-  const decayApplied = S.maintDecay;
-  S.maint = clamp(S.maint - decayApplied, 0, 100);
-  diff(diffs, 'maint', '現代装備の維持率', maint0, S.maint, S.maint <= CRITICAL.maint && maint0 > CRITICAL.maint);
-
-  // 3) 勢力の手番
-  const kantoIntent = kantoMove(S, rng, action, diffs);
-  // 米国の段階（警戒度のはしご）
-  const st0 = S.factions.usa.stage;
-  const al = S.factions.usa.alert;
-  S.factions.usa.stage = al >= 70 ? 2 : (al >= 40 ? 1 : 0);
-  if (S.factions.usa.stage !== st0) {
-    diffs.push({ kind: 'faction', label: '米国の段階', from: S.usaStages[st0], to: S.usaStages[S.factions.usa.stage], crossed: true });
-  }
-  // 3月の関東軍：態度が低いまま交渉が無ければ独断の動き
-  let incident = null;
-  if (S.month === 2 && S.factions.kanto.attitude < 30) {
-    const man = S.nodes[2];
-    const c0 = man.control;
-    man.control = clamp(man.control - 10, 0, 100);
-    diffs.push({ kind: 'node', label: '満州の統制度（関東軍の独断）', from: c0, to: man.control, crossed: true });
-    incident = 'kanto-incident';
-  }
-
-  // 4) 実績の機械判定
-  const unlocked = [];
-  if (decayApplied === 0 && S.achievements['maint-stop'] === undefined) {
-    S.achievements['maint-stop'] = S.month; unlocked.push('maint-stop');
-  }
-  if (S.factions.kanto.attitude >= CRITICAL.kantoSeat && S.achievements['kanto-seat'] === undefined) {
-    S.achievements['kanto-seat'] = S.month; unlocked.push('kanto-seat');
-  }
-
-  const critical = diffs.some(function (d) { return d.crossed; }) || incident !== null;
-  const entry = {
-    month: S.month, monthLabel: S.months[S.month],
-    action: { type: action.type, target: action.target, label: ACTIONS[action.type].label + '：' + TARGET_LABEL[action.target] },
-    kantoIntent: kantoIntent, diffs: diffs, critical: critical,
-    incident: incident, unlocked: unlocked
-  };
-  S.history.push(entry);
-  S.month += 1;
-  return { ok: true, entry: entry, hash: stateHash(S) };
-}
-
-// 自由入力の決定的な解釈（動詞×対象の登録表）
 const VERBS = [
   { type: 'deploy', words: ['配備', '展開', '派遣', '送る', '置く', '進駐', '増派'] },
   { type: 'negotiate', words: ['交渉', '話し合', '説得', '協議', '会談', '折衝', '取り持', 'なだめ'] },
@@ -448,42 +282,167 @@ const VERBS = [
   { type: 'observe', words: ['静観', '様子見', '様子を見', '待つ', '見守', '何もしない', '動かない'] }
 ];
 const OBJECTS = [
-  { target: 'manchuria', words: ['満州', '奉天'] },
+  { target: 'manchuria', words: ['満州', '満洲'] },
   { target: 'korea', words: ['朝鮮'] },
-  { target: 'mainland', words: ['本土', '国内'] },
-  { target: 'kanto', words: ['関東軍'] },
+  { target: 'soviet', words: ['ソ連', 'ロシア', 'モスクワ', '極東軍'] },
   { target: 'usa', words: ['米国', 'アメリカ', 'ワシントン', '米'] },
-  { target: 'oil', words: ['石油', '燃料', '油'] },
+  { target: 'oil', words: ['石油', '燃料', '原油'] },
   { target: 'food', words: ['食糧', '食料', '米', '食'] },
   { target: 'maint', words: ['維持', '装備', '部品'] }
 ];
+const DEFAULT_TARGET = { deploy: 'manchuria', negotiate: 'soviet', stockpile: 'oil', convert: 'maint', tech: 'maint', observe: 'none' };
+
 function interpret(text) {
   const t = String(text || '');
-  let v = null, o = null;
-  VERBS.forEach(function (e) { if (!v && e.words.some(function (w) { return t.indexOf(w) >= 0; })) v = e.type; });
-  OBJECTS.forEach(function (e) { if (!o && e.words.some(function (w) { return t.indexOf(w) >= 0; })) o = e.target; });
-  const candidates = [];
-  if (v && o && ACTIONS[v].targets.indexOf(o) >= 0) candidates.push({ type: v, target: o });
-  if (v && (!o || ACTIONS[v].targets.indexOf(o) < 0)) {
-    ACTIONS[v].targets.forEach(function (tg) { candidates.push({ type: v, target: tg }); });
+  let verb = null;
+  VERBS.forEach(function (v) { if (!verb && v.words.some(function (w) { return t.indexOf(w) >= 0; })) verb = v.type; });
+  let obj = null;
+  OBJECTS.forEach(function (o) { if (!obj && o.words.some(function (w) { return t.indexOf(w) >= 0; })) obj = o.target; });
+  if (!verb && obj) {
+    const guess = { manchuria: 'deploy', korea: 'deploy', soviet: 'negotiate', usa: 'negotiate', oil: 'stockpile', food: 'stockpile', maint: 'tech' }[obj];
+    if (guess) verb = guess;
   }
-  if (!v) {
-    Object.keys(ACTIONS).forEach(function (k) {
-      ACTIONS[k].targets.forEach(function (tg) { candidates.push({ type: k, target: tg }); });
-    });
+  if (!verb) {
+    const all = [];
+    Object.keys(ACTIONS).forEach(function (a) { ACTIONS[a].targets.forEach(function (tg) { all.push({ type: a, target: tg }); }); });
+    return { matched: false, candidates: all, describe: describe };
   }
+  const target = (obj && ACTIONS[verb].targets.indexOf(obj) >= 0) ? obj : DEFAULT_TARGET[verb];
+  return { matched: true, candidates: [{ type: verb, target: target }], describe: describe };
+}
+function describe(c) { return ACTIONS[c.type].label + '：' + TARGET_LABEL[c.target]; }
+
+// ターン解決。戻り値 { ok, entry }
+function applyTurn(S, action) {
+  if (S.month >= SLICE_TURNS) return { ok: false, reason: '縦切りは3ターンまで。' };
+  if (!ACTIONS[action.type] || ACTIONS[action.type].targets.indexOf(action.target) < 0) {
+    return { ok: false, reason: 'その行動と対象の組は、台帳に無い。' };
+  }
+  const before = snapshot(S);
+  const diffs = [];
+  function diff(label, from, to, crossed) {
+    if (from !== to) diffs.push({ label: label, from: from, to: to, crossed: !!crossed });
+  }
+  const R = rng(S.seed * 1000 + S.month * 77 + 13);
+  const node = function (id) { return S.nodes.filter(function (n) { return n.id === id; })[0]; };
+
+  // 1) プレイヤーの行動
+  if (action.type === 'deploy') {
+    const n = node(action.target);
+    const dc = action.target === 'manchuria' ? 14 : 8;
+    const dg = action.target === 'manchuria' ? 15 : 10;
+    n.control = clamp(n.control + dc, 0, 100); n.garrison = clamp(n.garrison + dg, 0, 100);
+    S.res.oil -= action.target === 'manchuria' ? 6 : 3; S.res.industry -= 3;
+    if (action.target === 'manchuria') S.factions.soviet.probe = clamp(S.factions.soviet.probe + 6, 0, 100);
+  } else if (action.type === 'negotiate' && action.target === 'soviet') {
+    S.factions.soviet.probe = clamp(S.factions.soviet.probe - 12, 0, 100);
+    S.factions.soviet.talks += 1;
+    S.factions.gov.cohesion = clamp(S.factions.gov.cohesion + 1, 0, 100);
+  } else if (action.type === 'negotiate' && action.target === 'usa') {
+    S.factions.usa.alert = clamp(S.factions.usa.alert - 10, 0, 100);
+  } else if (action.type === 'stockpile' && action.target === 'oil') {
+    S.res.oil += 20; S.res.industry -= 10;
+  } else if (action.type === 'stockpile' && action.target === 'food') {
+    S.res.food += 18; S.res.industry -= 8;
+  } else if (action.type === 'convert' && action.target === 'maint') {
+    if (S.convertMaint === 0) { S.convertMaint = 1; S.maintDecay = Math.max(0, S.maintDecay - 1); }
+    S.res.industry -= 5;
+  } else if (action.type === 'convert' && action.target === 'food') {
+    if (S.convertFood === 0) { S.convertFood = 1; S.consume.food = Math.max(6, S.consume.food - 3); }
+    S.res.industry -= 5;
+  } else if (action.type === 'tech') {
+    S.techProgress = clamp(S.techProgress + 34, 0, 100); S.res.industry -= 8;
+    if (S.techProgress >= 100 && S.maintDecay > 0) S.maintDecay = 0;
+  }
+
+  // 2) 消費と維持率
+  S.res.oil -= S.consume.oil; S.res.food -= S.consume.food;
+  S.maint = clamp(S.maint - S.maintDecay, 0, 100);
+
+  // 3) ソ連の手番（空白への試探）
+  const man = node('manchuria');
+  let probeDelta = 6 + (man.control < 40 ? 5 : 0) - (man.garrison >= 20 ? 3 : 0);
+  if (action.type === 'negotiate' && action.target === 'soviet') probeDelta -= 4;
+  S.factions.soviet.probe = clamp(S.factions.soviet.probe + probeDelta, 0, 100);
+  const sovietIntent = man.control >= 50
+    ? '空白が埋まりつつあるのを見て、試探の手は止まった'
+    : (S.factions.soviet.probe >= 50 ? '国境地帯での偵察が活発になっている' : '空白の様子を窺っている');
+
+  // 4) 3月の試探事件（空白を放置した場合）
+  let incident = null;
+  if (S.month === 2 && man.control < 50 && S.factions.soviet.talks < 2) {
+    incident = 'sovietProbe';
+    man.control = clamp(man.control - 8, 0, 100);
+    S.factions.soviet.probe = clamp(S.factions.soviet.probe + 10, 0, 100);
+    S.factions.usa.alert = clamp(S.factions.usa.alert + 5, 0, 100);
+    S.factions.gov.cohesion = clamp(S.factions.gov.cohesion - 4, 0, 100);
+  }
+
+  // 5) 米国の漂い（警戒は段階で動く）
+  S.factions.usa.alert = clamp(S.factions.usa.alert + 3 + Math.floor(R() * 4), 0, 100);
+
+  // 段階の再計算
+  S.factions.soviet.stage = stageOf(S.factions.soviet.probe, [35, 60, 85]);
+  S.factions.usa.stage = stageOf(S.factions.usa.alert, [35, 60, 85]);
+
+  // 差分の確定（臨界＝段階やしきい値を跨いだもの）
+  diff('石油の備蓄（か月分×10）', before.oil, S.res.oil);
+  diff('食糧の備蓄（か月分×10）', before.food, S.res.food);
+  diff('工業力', before.industry, S.res.industry);
+  diff('維持率', before.maint, S.maint);
+  diff('維持率の逓減', before.maintDecay, S.maintDecay, before.maintDecay > 0 && S.maintDecay === 0);
+  diff('技術移植の進み', before.techProgress, S.techProgress, before.techProgress < 100 && S.techProgress >= 100);
+  diff('ソ連の試探度', before.probe, S.factions.soviet.probe);
+  diff('ソ連の段階', SOVIET_STAGES[before.sovietStage], SOVIET_STAGES[S.factions.soviet.stage], before.sovietStage !== S.factions.soviet.stage);
+  diff('ソ連との交渉回数', before.talks, S.factions.soviet.talks, before.talks < 2 && S.factions.soviet.talks >= 2);
+  diff('米国の警戒度', before.usaAlert, S.factions.usa.alert);
+  diff('米国の段階', USA_STAGES[before.usaStage], USA_STAGES[S.factions.usa.stage], before.usaStage !== S.factions.usa.stage);
+  diff('政府の結束', before.cohesion, S.factions.gov.cohesion);
+  diff('満州の統制', before.manControl, man.control, (before.manControl < 50) !== (man.control < 50));
+  diff('満州の駐留', before.manGarrison, man.garrison);
+  diff('朝鮮の統制', before.korControl, node('korea').control);
+
+  // 6) 実績の判定（状態への述語）
+  const unlocked = [];
+  if (!S.achievements['maint-stop'] && before.maintDecay > 0 && S.maintDecay === 0) {
+    S.achievements['maint-stop'] = S.month; unlocked.push('maint-stop');
+  }
+  if (!S.achievements['vacuum'] && (man.control >= 50 || S.factions.soviet.talks >= 2)) {
+    S.achievements['vacuum'] = S.month; unlocked.push('vacuum');
+  }
+
+  const entry = {
+    month: S.month, monthLabel: MONTHS[S.month], action: action,
+    diffs: diffs, incident: incident, sovietIntent: sovietIntent, unlocked: unlocked,
+    critical: unlocked.length > 0 || !!incident || diffs.some(function (d) { return d.crossed; })
+  };
+  S.history.push(entry);
+  S.month += 1;
+  return { ok: true, entry: entry };
+}
+
+function snapshot(S) {
+  const man = S.nodes.filter(function (n) { return n.id === 'manchuria'; })[0];
+  const kor = S.nodes.filter(function (n) { return n.id === 'korea'; })[0];
   return {
-    matched: !!(v && o && ACTIONS[v].targets.indexOf(o) >= 0),
-    verb: v, object: o, candidates: candidates,
-    describe: function (c) { return ACTIONS[c.type].label + '：' + TARGET_LABEL[c.target]; }
+    oil: S.res.oil, food: S.res.food, industry: S.res.industry,
+    maint: S.maint, maintDecay: S.maintDecay, techProgress: S.techProgress,
+    probe: S.factions.soviet.probe, sovietStage: S.factions.soviet.stage, talks: S.factions.soviet.talks,
+    usaAlert: S.factions.usa.alert, usaStage: S.factions.usa.stage,
+    cohesion: S.factions.gov.cohesion, manControl: man.control, manGarrison: man.garrison, korControl: kor.control
   };
 }
 
+function stateHash(S) {
+  const s = JSON.stringify([S.month, S.res, S.maint, S.maintDecay, S.techProgress, S.factions, S.nodes, S.achievements]);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return ('0000000' + (h >>> 0).toString(16)).slice(-8);
+}
 
-// 今の状態から意味のある打ち手を候補として出す（スマホの主経路）
 const CANDIDATE_PHRASE = {
   'tech:maint': '技術移植を進める',
-  'negotiate:kanto': '関東軍と交渉する',
+  'negotiate:soviet': 'ソ連と折衝する',
   'negotiate:usa': '米国と折衝する',
   'stockpile:oil': '石油を買い増す',
   'stockpile:food': '食糧を確保する',
@@ -494,16 +453,17 @@ const CANDIDATE_PHRASE = {
   'observe:none': '様子を見る'
 };
 function suggestCandidates(S) {
+  const man = S.nodes.filter(function (n) { return n.id === 'manchuria'; })[0];
   const scored = [];
   function add(type, target, score, reason) {
     scored.push({ type: type, target: target, score: score, reason: reason, phrase: CANDIDATE_PHRASE[type + ':' + target] || (ACTIONS[type].label + '：' + TARGET_LABEL[target]) });
   }
   if (S.maintDecay > 0 && S.techProgress < 100) add('tech', 'maint', 50 + S.techProgress / 4, '維持率の逓減を止める道');
-  if (S.factions.kanto.attitude < 60) add('negotiate', 'kanto', 45 + (S.month === 2 ? 15 : 0), S.factions.kanto.attitude < 30 ? '独断の動きが近い' : '席に着かせるまであと少し');
+  if (man.control < 50) add('deploy', 'manchuria', 48 + (S.month === 2 ? 15 : 0), '空白を埋める。放置すると試探が来る');
+  if (S.factions.soviet.talks < 2) add('negotiate', 'soviet', 44, S.factions.soviet.probe >= 50 ? '試探度が上がっている' : '席に着かせれば空白の圧が下がる');
   if (S.res.oil <= 55) add('stockpile', 'oil', 40 + (55 - S.res.oil) / 2, '石油の残りが心許ない');
   if (S.res.food <= 38) add('stockpile', 'food', 42 + (38 - S.res.food) / 2, '食糧の時計が速い');
   if (S.factions.usa.stage >= 1 || S.factions.usa.alert >= 35) add('negotiate', 'usa', 35, '米国の警戒を下げる');
-  if (S.nodes[2].control <= 55 && S.factions.kanto.attitude >= 30) add('deploy', 'manchuria', 25, '満州の統制を支える');
   if (S.convertMaint === 0 && S.maintDecay > 1) add('convert', 'maint', 20, '逓減そのものを細くする');
   add('observe', 'none', 5, '今月は動かない');
   scored.sort(function (a, b) { return b.score - a.score; });
@@ -513,12 +473,13 @@ function suggestCandidates(S) {
 }
 
 const TENNI_ENGINE = {
-  createGame: createGame, applyTurn: applyTurn, interpret: interpret,
-  stateHash: stateHash, ACTIONS: ACTIONS, TARGET_LABEL: TARGET_LABEL,
-  ACHIEVEMENTS: ACHIEVEMENTS, TRANSFER_LEDGER: TRANSFER_LEDGER, suggestCandidates: suggestCandidates,
-  NOT_TRANSFERRED: NOT_TRANSFERRED, LEDGER_VERSION: LEDGER_VERSION, CRITICAL: CRITICAL
+  VERSION: VERSION, MONTHS: MONTHS, SLICE_TURNS: SLICE_TURNS,
+  ACTIONS: ACTIONS, TARGET_LABEL: TARGET_LABEL,
+  ACHIEVEMENTS: ACHIEVEMENTS, TRANSFER_LEDGER: TRANSFER_LEDGER,
+  suggestCandidates: suggestCandidates,
+  createGame: createGame, interpret: interpret, applyTurn: applyTurn, stateHash: stateHash
 };
-if (typeof module !== 'undefined') module.exports = TENNI_ENGINE;
+if (typeof module !== 'undefined' && module.exports) module.exports = TENNI_ENGINE;
 
 </script>
 <script>
@@ -531,13 +492,13 @@ if (typeof module !== 'undefined') module.exports = TENNI_ENGINE;
 const FRAGMENTS = {
   critical: {
     decision: {
-      office: '関東軍、交渉の席に着く。維持率の逓減、今月は止まった。',
+      office: 'ソ連、交渉の席に着く。維持率の逓減、今月は止まった。',
       scene: '会議室に届いた電文は、参謀が声に出して読んだ。「応諾。日時は貴方の指定に任せる」。誰もすぐには次の議題に移らなかった。三か月、毎週同じ面子で睨んできた逓減表の横に、係の者が初めて横線を引いた。下がらない、というだけの線だった。',
       quiet: '電文は三行だった。その三行で、机の上に積んだ三か月分の懸念が崩れた。'
     },
     field: {
       office: '国産化部品第一号、検査合格。来月から、輸入に頼る部品がひとつ減る。',
-      scene: '横須賀の工廠では、国産の一号部品が検査台を降りるのと同じ週に、関東軍の連絡将校が初めて見学に来た。職工頭は部品を渡さず、自分の手で組み付けて見せた。将校は何も言わず、最後まで見てから一度だけ頷いた。',
+      scene: '横須賀の工廠では、国産の一号部品が検査台を降りるのと同じ週に、満州へ向かう輸送の第一陣が出た。職工頭は部品を渡さず、自分の手で組み付けて見せた。見送る者は何も言わず、最後まで見てから一度だけ頷いた。',
       quiet: '旋盤の音は先月と同じだった。違うのは、横に立つ男の肩章だけだ。'
     },
     outside: {
@@ -546,7 +507,7 @@ const FRAGMENTS = {
       quiet: '太平洋の向こうでは、まだ誰もこの電文の重さに気づいていなかった。'
     },
     people: {
-      office: '関東軍、政府と協議へ。夕刊はそれを『和解』と書いた。',
+      office: '政府、ソ連と協議へ。夕刊はそれを『和解』と書いた。',
       scene: '食堂の主人は夕刊を広げ、常連に読み上げた。「軍が政府の言うことを聞くんだそうだ」。誰かが「当たり前だろう」と笑い、誰も反論しなかった。その当たり前が三年ぶりに戻ってきたのだと気づいた者は、その場にはいなかった。',
       quiet: 'その日の夕刊は、珍しく明るい色で刷られていた。'
     }
@@ -635,7 +596,7 @@ const GM_FALLBACK = [
 // 照合：文中の算用数字は、状態にある数値と一致するものだけ許す。一致しなければ通らない。
 function validateText(text, S) {
   const allowed = {};
-  [S.res.oil, S.res.food, S.res.industry, S.maint, S.factions.kanto.attitude,
+  [S.res.oil, S.res.food, S.res.industry, S.maint, S.factions.soviet.probe,
    S.factions.usa.alert, S.factions.gov.cohesion, S.month + 1].forEach(function (v) { allowed[String(v)] = true; });
   S.nodes.forEach(function (n) { allowed[String(n.control)] = true; allowed[String(n.garrison)] = true; });
   const nums = text.match(/[0-9]+/g) || [];
@@ -654,13 +615,13 @@ function fallbackLine(entry) {
 
 // その月の叙述を組む。entry はエンジンのターン記録、S は解決後の状態。
 function narrate(entry, S, lastViewpoints) {
-  // 見本の臨界セットは「関東軍の決着」が主軸。維持率だけの臨界は平月の型に現場の確定文を足して語る。
-  const kantoCross = entry.unlocked.indexOf('kanto-seat') >= 0 ||
-    entry.diffs.some(function (x) { return x.crossed && x.label.indexOf('関東軍の態度') >= 0 && x.to > x.from; });
-  const kind = kantoCross ? 'critical' : 'calm';
+  // 見本の臨界セットは「空白の決着」が主軸（前提の確定で関東軍から置き換え）。維持率だけの臨界は平月の型に現場の確定文を足して語る。
+  const vacuumCross = entry.unlocked.indexOf('vacuum') >= 0 ||
+    entry.diffs.some(function (x) { return x.crossed && (x.label.indexOf('満州の統制') >= 0 || x.label.indexOf('ソ連との交渉回数') >= 0); });
+  const kind = vacuumCross ? 'critical' : 'calm';
   // 外側の解禁：態度の変化、または警戒度の段跨ぎがある月だけ（変更1）
   const outsideOk = entry.diffs.some(function (d) {
-    return d.crossed && (d.label.indexOf('関東軍の態度') >= 0 || d.label.indexOf('米国の段階') >= 0);
+    return d.crossed && (d.label.indexOf('ソ連の段階') >= 0 || d.label.indexOf('米国の段階') >= 0);
   }) || entry.unlocked.length > 0;
   let pool = ['decision', 'field', 'people'];
   if (outsideOk) pool = ['decision', 'field', 'outside', 'people'];
@@ -688,9 +649,9 @@ function narrate(entry, S, lastViewpoints) {
     lines.push({ viewpoint: vp, viewpointLabel: VIEWPOINT_LABEL[vp], temp: temp, text: text, checked: ok });
   });
   if (entry.incident !== null) {
-    lines.unshift({ viewpoint: 'decision', viewpointLabel: VIEWPOINT_LABEL.decision, temp: 'office', text: '関東軍が独断で動いた。満州の統制度が下がった。中央の指示は届いていない。', checked: true });
+    lines.unshift({ viewpoint: 'decision', viewpointLabel: VIEWPOINT_LABEL.decision, temp: 'office', text: '国境地帯で、ソ連側の偵察隊と小競り合いがあった。空白を、そのままにしておく代償だった。', checked: true });
   }
-  if (!kantoCross && entry.unlocked.indexOf('maint-stop') >= 0) {
+  if (!vacuumCross && entry.unlocked.indexOf('maint-stop') >= 0) {
     const t = FRAGMENTS.critical.field.office;
     if (validateText(t, S)) lines.unshift({ viewpoint: 'field', viewpointLabel: VIEWPOINT_LABEL.field, temp: 'office', text: t, checked: true });
   }
@@ -711,11 +672,11 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
   function el(id) { return document.getElementById(id); }
 
   function peakText() {
-    if (S.factions.kanto.attitude < 30) return '今月の山場：関東軍の態度が危ない。独断の動きが近い。';
+    var man = S.nodes[2]; if (man.control < 50 && S.month === 2) return '今月の山場：満州の空白が、まだ埋まっていない。試探が来る。';
     if (S.maintDecay > 0 && S.techProgress >= 50) return '今月の山場：技術移植が実る寸前。あと一押しで維持率の逓減が止まる。';
     if (S.res.food <= 25) return '今月の山場：食糧の時計が速い。残りが心許ない。';
     if (S.factions.usa.stage >= 1) return '今月の山場：米国が抗議の段階に入った。';
-    return '今月の山場：時計との競争。備蓄が減る前に、維持率と関東軍を片付けること。';
+    return '今月の山場：時計との競争。備蓄が減る前に、維持率と満州の空白を片付けること。';
   }
 
   function render() {
@@ -730,7 +691,7 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     }).join('');
     el('peakLine').textContent = peakText();
     var f = [
-      ['関東軍の態度', S.factions.kanto.attitude, S.factions.kanto.attitude >= 60 ? '交渉の席に着いている' : (S.factions.kanto.attitude < 30 ? '独断の動きが近い' : '60で交渉の席に着く')],
+      ['ソ連の試探度', S.factions.soviet.probe, '段階は「' + S.sovietStages[S.factions.soviet.stage] + '」／交渉 ' + S.factions.soviet.talks + ' 回（2回で席に着く）'],
       ['米国の警戒度', S.factions.usa.alert, '段階は「' + S.usaStages[S.factions.usa.stage] + '」'],
       ['政府の結束', S.factions.gov.cohesion, ''],
       ['技術移植の進み', S.techProgress, '100で維持率の逓減が止まる'],
@@ -765,7 +726,7 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     var p = el('endPanel'); p.style.display = 'block';
     var ach = Object.keys(S.achievements).length;
     el('endSummary').innerHTML =
-      '<p>3か月が過ぎた。実績は ' + ach + ' / 2。維持率 ' + S.maint + ' %、石油 ' + (S.res.oil / 10).toFixed(1) + ' か月分、食糧 ' + (S.res.food / 10).toFixed(1) + ' か月分、関東軍の態度 ' + S.factions.kanto.attitude + '、米国の段階は「' + S.usaStages[S.factions.usa.stage] + '」。</p>' +
+      '<p>3か月が過ぎた。実績は ' + ach + ' / 2。維持率 ' + S.maint + ' %、石油 ' + (S.res.oil / 10).toFixed(1) + ' か月分、食糧 ' + (S.res.food / 10).toFixed(1) + ' か月分、ソ連の段階は「' + S.sovietStages[S.factions.soviet.stage] + '」、米国の段階は「' + S.usaStages[S.factions.usa.stage] + '」。</p>' +
       '<p class="small">状態ハッシュ ' + E.stateHash(S) + '。続きの段（オンラインの本 GM での引き継ぎ、ターンの追加）は設計の後の段に置いてある。</p>';
   }
 
@@ -786,7 +747,7 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     el('diffList').innerHTML = r.entry.diffs.map(function (d) {
       return '<li' + (d.crossed ? ' class="crossed"' : '') + '>' + d.label + '：' + d.from + ' → ' + d.to + (d.crossed ? '（臨界を跨いだ）' : '') + '</li>';
     }).join('');
-    el('intentNote').textContent = '関東軍の手番：' + r.entry.kantoIntent +
+    el('intentNote').textContent = 'ソ連の動き：' + r.entry.sovietIntent +
       (r.entry.unlocked.length ? '／実績が解除された：' + r.entry.unlocked.map(function (id) { return E.ACHIEVEMENTS[id]; }).join('、') : '');
     el('interpResult').innerHTML = '';
     el('intentBox').value = '';
@@ -844,7 +805,7 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
 
   var loaded = null;
   try { loaded = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
-  if (loaded && loaded.S && loaded.S.version === 'tenni-slice/v1') {
+  if (loaded && loaded.S && loaded.S.version === 'tenni-slice/v2') {
     S = loaded.S; lastViewpoints = loaded.lastViewpoints || [];
     el('saveNote').textContent = '前回の続きから再開しました。';
   } else {
