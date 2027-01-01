@@ -1,0 +1,10 @@
+{
+  "name": "テンニ — 1935年転移シミュレーション",
+  "short_name": "テンニ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16283f",
+  "theme_color": "#16283f",
+  "icons": []
+}

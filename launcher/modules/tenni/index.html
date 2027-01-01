@@ -3,43 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>テンニ — 1935年転移シミュレーション（最小縦切り）</title>
+<meta name="theme-color" content="#16283f">
+<link rel="manifest" href="manifest.json">
+<title>テンニ — 1935年転移シミュレーション（オフライン版）</title>
 <style>
   :root{ --ink:#1c2430; --paper:#f4efe4; --navy:#16283f; --brass:#b08d4f; --red:#a33327; --teal:#177a6c; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body{ margin:0; background:var(--navy); color:var(--ink); font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; }
-  #app{ max-width:760px; margin:0 auto; background:var(--paper); min-height:100vh; padding:14px 14px 40px; }
-  header{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:3px double var(--brass); padding-bottom:8px; }
-  h1{ font-size:24px; margin:0; letter-spacing:.2em; }
+  #app{ max-width:760px; margin:0 auto; background:var(--paper); min-height:100vh; padding:12px 12px 48px; }
+  header{ display:flex; justify-content:space-between; align-items:baseline; border-bottom:3px double var(--brass); padding-bottom:6px; }
+  h1{ font-size:22px; margin:0; letter-spacing:.2em; }
   .sub{ font-size:11px; color:#5a5142; }
-  #monthLabel{ font-size:18px; font-weight:700; color:var(--navy); }
-  section{ margin-top:14px; }
-  h2{ font-size:13px; letter-spacing:.15em; color:var(--brass); margin:0 0 6px; border-bottom:1px solid #d8cfb8; padding-bottom:3px; }
-  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .card{ background:#fffdf6; border:1px solid #d8cfb8; border-radius:6px; padding:8px 10px; }
-  .card .name{ font-size:12px; color:#5a5142; }
-  .card .val{ font-size:20px; font-weight:700; }
-  .card .note{ font-size:11px; color:#5a5142; }
-  .bar{ height:8px; background:#e6ddc8; border-radius:4px; overflow:hidden; margin-top:4px; }
-  .bar > div{ height:100%; background:var(--teal); }
-  .bar.warn > div{ background:var(--red); }
+  #monthLabel{ font-size:17px; font-weight:700; color:var(--navy); }
+  section{ margin-top:12px; }
+  h2{ font-size:12px; letter-spacing:.15em; color:var(--brass); margin:0 0 6px; border-bottom:1px solid #d8cfb8; padding-bottom:3px; }
+  .strip{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+  .cell{ background:#fffdf6; border:1px solid #d8cfb8; border-radius:6px; padding:6px 8px; text-align:center; }
+  .cell .n{ font-size:11px; color:#5a5142; }
+  .cell .v{ font-size:19px; font-weight:700; }
+  .cell.warn .v{ color:var(--red); }
+  #peakLine{ margin-top:6px; font-size:13px; background:#fdf3d8; border:1px solid var(--brass); border-radius:6px; padding:7px 10px; }
+  details{ background:#fffdf6; border:1px solid #d8cfb8; border-radius:6px; padding:6px 10px; margin-top:8px; }
+  summary{ font-size:13px; font-weight:700; color:var(--navy); cursor:pointer; padding:4px 0; }
   table{ width:100%; border-collapse:collapse; font-size:13px; }
   td,th{ padding:4px 6px; border-bottom:1px solid #e6ddc8; text-align:left; }
+  .bar{ height:7px; background:#e6ddc8; border-radius:4px; overflow:hidden; margin-top:3px; }
+  .bar > div{ height:100%; background:var(--teal); }
+  .bar.warn > div{ background:var(--red); }
+  .frow{ display:flex; justify-content:space-between; font-size:13px; padding:3px 0; }
   .narr{ background:#fffdf6; border-left:4px solid var(--brass); padding:8px 12px; margin:6px 0; font-size:14px; line-height:1.7; }
   .narr .vp{ font-size:11px; color:var(--brass); font-weight:700; letter-spacing:.1em; }
   .diffs{ font-size:12px; color:#3c362a; }
-  .diffs li{ margin:2px 0; }
   .crossed{ color:var(--red); font-weight:700; }
-  #intentBox{ width:100%; font-size:16px; padding:10px; border:1px solid #b8ab8c; border-radius:6px; background:#fffdf6; }
-  button{ font-size:15px; padding:10px 14px; border-radius:6px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
+  button{ font-size:15px; padding:12px 14px; border-radius:8px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
   button.ghost{ background:#fffdf6; color:var(--navy); }
-  button.cand{ display:block; width:100%; text-align:left; margin:5px 0; background:#fffdf6; color:var(--ink); border:1px solid #b8ab8c; }
-  button.cand b{ color:var(--navy); }
+  button.cand{ display:block; width:100%; text-align:left; margin:6px 0; padding:12px; background:#fffdf6; color:var(--ink); border:1px solid #b8ab8c; border-radius:8px; }
+  button.cand b{ color:var(--navy); font-size:16px; }
+  button.cand .why{ display:block; font-size:11px; color:#5a5142; margin-top:2px; }
+  #intentBox{ width:100%; font-size:16px; padding:12px; border:1px solid #b8ab8c; border-radius:8px; background:#fffdf6; }
   .row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
-  .ach{ font-size:13px; padding:6px 10px; border:1px dashed #b8ab8c; border-radius:6px; color:#8a7f68; }
+  .ach{ font-size:12px; padding:5px 9px; border:1px dashed #b8ab8c; border-radius:6px; color:#8a7f68; }
   .ach.on{ border-style:solid; color:var(--ink); background:#fdf3d8; }
-  #interpResult{ margin-top:8px; font-size:14px; }
   .small{ font-size:11px; color:#5a5142; }
+  #gmLine{ font-size:14px; background:#eef4f1; border:1px solid var(--teal); border-radius:8px; padding:9px 12px; margin-top:8px; display:none; }
   #endPanel{ background:#fdf3d8; border:1px solid var(--brass); border-radius:6px; padding:12px; }
 </style>
 </head>
@@ -48,50 +54,45 @@
   <header>
     <div>
       <h1>テンニ</h1>
-      <div class="sub">現代日本の1935年転移シミュレーション｜最小縦切り（3ターン）</div>
+      <div class="sub">現代日本の1935年転移シミュレーション｜オフライン版（3ターン）</div>
     </div>
     <div id="monthLabel">1935年1月</div>
   </header>
 
   <section>
-    <h2>状況盤 — 備蓄時計と維持率</h2>
-    <div class="grid" id="resGrid"></div>
-    <div class="small" id="clockNote"></div>
-  </section>
-
-  <section>
-    <h2>勢力</h2>
-    <div class="grid" id="factionGrid"></div>
-  </section>
-
-  <section>
-    <h2>地図（ノード盤）</h2>
-    <table id="nodeTable"></table>
-    <div class="small">転移したもの：日本本土・国民と国家機関・自衛隊・在外資産（転移台帳 tenni-ledger/v1）。朝鮮・台湾・満州は1935年側に残った。</div>
-  </section>
-
-  <section>
-    <h2>実績</h2>
-    <div class="row" id="achRow"></div>
+    <div class="strip" id="strip"></div>
+    <div id="peakLine"></div>
+    <details id="boardDetails">
+      <summary>盤面の詳細（勢力・地域・実績）</summary>
+      <div id="factionBox"></div>
+      <table id="nodeTable"></table>
+      <div class="row" id="achRow" style="margin-top:6px"></div>
+      <div class="small" style="margin-top:6px">転移したもの：日本本土・国民と国家機関・自衛隊・在外資産（転移台帳 tenni-ledger/v1）。朝鮮・台湾・満州は1935年側に残った。</div>
+    </details>
   </section>
 
   <section id="playSection">
-    <h2>今月の指示</h2>
-    <div class="small">大方針を自由に入力してください。解釈を表示し、確定してから月が進みます。例：「関東軍と交渉する」「石油を備蓄する」「技術移植を進める」「様子を見る」</div>
-    <input id="intentBox" type="text" placeholder="例：関東軍と交渉する">
+    <h2>今月の打ち手</h2>
+    <div id="candBox"></div>
     <div class="row">
-      <button id="interpretBtn">解釈する</button>
-      <button class="ghost" id="listBtn">行動の一覧から選ぶ</button>
+      <button class="ghost" id="writeBtn">自分で書く</button>
     </div>
+    <div id="writeBox" style="display:none">
+      <input id="intentBox" type="text" placeholder="例：関東軍と交渉する（音声入力でもよい）">
+      <div class="row"><button id="interpretBtn">この指示で進める</button></div>
+    </div>
+    <div id="gmLine"></div>
     <div id="interpResult"></div>
   </section>
 
   <section id="storySection" style="display:none">
-    <h2>今月の叙述</h2>
+    <h2>今月の物語</h2>
     <div id="narrative"></div>
-    <h2 style="margin-top:12px">今月の変化（盤の記録）</h2>
-    <ul class="diffs" id="diffList"></ul>
-    <div class="small" id="intentNote"></div>
+    <details>
+      <summary>今月の変化（盤の記録）</summary>
+      <ul class="diffs" id="diffList"></ul>
+      <div class="small" id="intentNote"></div>
+    </details>
   </section>
 
   <section id="endPanel" style="display:none">
@@ -439,19 +440,19 @@ function applyTurn(S, action) {
 
 // 自由入力の決定的な解釈（動詞×対象の登録表）
 const VERBS = [
-  { type: 'deploy', words: ['配備', '展開', '派遣', '送る', '置く'] },
-  { type: 'negotiate', words: ['交渉', '話し合', '説得', '協議', '会談'] },
-  { type: 'stockpile', words: ['備蓄', '買い増', '蓄え', '確保'] },
-  { type: 'convert', words: ['転換', '生産転換', '切り替'] },
-  { type: 'tech', words: ['技術移植', '移植', '国産化', '技術'] },
-  { type: 'observe', words: ['静観', '様子見', '様子を見', '待つ', '見守'] }
+  { type: 'deploy', words: ['配備', '展開', '派遣', '送る', '置く', '進駐', '増派'] },
+  { type: 'negotiate', words: ['交渉', '話し合', '説得', '協議', '会談', '折衝', '取り持', 'なだめ'] },
+  { type: 'stockpile', words: ['備蓄', '買い増', '蓄え', '確保', '買い付', '調達'] },
+  { type: 'convert', words: ['転換', '生産転換', '切り替', '振り替', '回す'] },
+  { type: 'tech', words: ['技術移植', '移植', '国産化', '技術', '部品を作', '自前で作'] },
+  { type: 'observe', words: ['静観', '様子見', '様子を見', '待つ', '見守', '何もしない', '動かない'] }
 ];
 const OBJECTS = [
   { target: 'manchuria', words: ['満州', '奉天'] },
   { target: 'korea', words: ['朝鮮'] },
   { target: 'mainland', words: ['本土', '国内'] },
   { target: 'kanto', words: ['関東軍'] },
-  { target: 'usa', words: ['米国', 'アメリカ', 'ワシントン'] },
+  { target: 'usa', words: ['米国', 'アメリカ', 'ワシントン', '米'] },
   { target: 'oil', words: ['石油', '燃料', '油'] },
   { target: 'food', words: ['食糧', '食料', '米', '食'] },
   { target: 'maint', words: ['維持', '装備', '部品'] }
@@ -478,10 +479,43 @@ function interpret(text) {
   };
 }
 
+
+// 今の状態から意味のある打ち手を候補として出す（スマホの主経路）
+const CANDIDATE_PHRASE = {
+  'tech:maint': '技術移植を進める',
+  'negotiate:kanto': '関東軍と交渉する',
+  'negotiate:usa': '米国と折衝する',
+  'stockpile:oil': '石油を買い増す',
+  'stockpile:food': '食糧を確保する',
+  'deploy:manchuria': '満州へ部隊を送る',
+  'deploy:korea': '朝鮮の守りを固める',
+  'convert:maint': '生産を維持に回す',
+  'convert:food': '生産を食糧に回す',
+  'observe:none': '様子を見る'
+};
+function suggestCandidates(S) {
+  const scored = [];
+  function add(type, target, score, reason) {
+    scored.push({ type: type, target: target, score: score, reason: reason, phrase: CANDIDATE_PHRASE[type + ':' + target] || (ACTIONS[type].label + '：' + TARGET_LABEL[target]) });
+  }
+  if (S.maintDecay > 0 && S.techProgress < 100) add('tech', 'maint', 50 + S.techProgress / 4, '維持率の逓減を止める道');
+  if (S.factions.kanto.attitude < 60) add('negotiate', 'kanto', 45 + (S.month === 2 ? 15 : 0), S.factions.kanto.attitude < 30 ? '独断の動きが近い' : '席に着かせるまであと少し');
+  if (S.res.oil <= 55) add('stockpile', 'oil', 40 + (55 - S.res.oil) / 2, '石油の残りが心許ない');
+  if (S.res.food <= 38) add('stockpile', 'food', 42 + (38 - S.res.food) / 2, '食糧の時計が速い');
+  if (S.factions.usa.stage >= 1 || S.factions.usa.alert >= 35) add('negotiate', 'usa', 35, '米国の警戒を下げる');
+  if (S.nodes[2].control <= 55 && S.factions.kanto.attitude >= 30) add('deploy', 'manchuria', 25, '満州の統制を支える');
+  if (S.convertMaint === 0 && S.maintDecay > 1) add('convert', 'maint', 20, '逓減そのものを細くする');
+  add('observe', 'none', 5, '今月は動かない');
+  scored.sort(function (a, b) { return b.score - a.score; });
+  const out = [], seen = {};
+  scored.forEach(function (c) { const k = c.type + ':' + c.target; if (!seen[k] && out.length < 4) { seen[k] = 1; out.push(c); } });
+  return out;
+}
+
 const TENNI_ENGINE = {
   createGame: createGame, applyTurn: applyTurn, interpret: interpret,
   stateHash: stateHash, ACTIONS: ACTIONS, TARGET_LABEL: TARGET_LABEL,
-  ACHIEVEMENTS: ACHIEVEMENTS, TRANSFER_LEDGER: TRANSFER_LEDGER,
+  ACHIEVEMENTS: ACHIEVEMENTS, TRANSFER_LEDGER: TRANSFER_LEDGER, suggestCandidates: suggestCandidates,
   NOT_TRANSFERRED: NOT_TRANSFERRED, LEDGER_VERSION: LEDGER_VERSION, CRITICAL: CRITICAL
 };
 if (typeof module !== 'undefined') module.exports = TENNI_ENGINE;
@@ -542,6 +576,62 @@ const FRAGMENTS = {
 };
 const VIEWPOINT_LABEL = { decision: '決定側', field: '現場', outside: '外側', people: '民の側' };
 
+
+// 変種B（当部＝ゲーム開発部が型に沿って追加した在庫。物語制作部の見本の型＝視点×温度×月種を踏襲）
+// 同じ状況で同じ文が返る弱さを緩和するために、月と行動のハッシュで変種を選ぶ。
+const FRAGMENTS_B = {
+  calm: {
+    decision: {
+      office: '今月の指示は先月と同じ線で出す。変える理由が、まだ無い。',
+      scene: '若い参謀が「何か手を打たなくてよいのか」と聞いた。答えは短かった。「時計は進んでいる。だが、打つ手は実る月に打つ」。会議室の空気は、それで元に戻った。',
+      quiet: '決めることが無い月にも、決めないという決定だけはあった。'
+    },
+    field: {
+      office: '点検は異常なし。記録は先月とほぼ同じ。',
+      scene: '工廠の朝は、機械の油の匂いから始まる。職工頭は部品の棚を一巡し、減った物の名を小さく読み上げた。減り方が分かっている物は、怖くない。怖いのは、減り方の読めない物だけだ。',
+      quiet: '棚の部品は、今日も同じ数だけ並んでいた。'
+    },
+    people: {
+      office: '新聞の夕刊に、軍の話は載らなかった。',
+      scene: '銭湯の帰り道、主婦が二人、明日の天気の話をしていた。戦争の話も、軍の話も出なかった。国の台帳の心配は、まだこの通りの外側にある。',
+      quiet: '通りの明かりは、いつもと同じ明るさだった。'
+    },
+    outside: {
+      office: '在外公館からの定例報告に、特記すべき変化なし。',
+      scene: 'ロンドンの新聞の片隅に、日本の備蓄に触れた小さな記事があった。扱いは三面の下。誰の目にも留まらない大きさで、しかし確かに、記録は残った。',
+      quiet: '記録は残った。騒ぎには、まだ遠い。'
+    }
+  },
+  critical: {
+    decision: {
+      office: '情勢は動いた。次の指示は、この変化を前提に組む。',
+      scene: '深夜の官邸に残っていたのは、当直と二人だけだった。届いた報告を読み終えて、当直が言った。「月が変わりましたね」。頷いて、彼は新しい月の最初の指示書に署名した。',
+      quiet: '署名のインクが乾くまで、少しだけ時間がかかった。'
+    },
+    field: {
+      office: '現場への通達は即日で回した。遅れはない。',
+      scene: '拠点の将校は通達を二度読んでから、部下を集めた。長い説明はしなかった。「やり方が変わる。理由は聞くな、結果で見せる」。隊列のざわめきは、すぐに収まった。',
+      quiet: 'その夜、拠点の明かりは普段より遅くまで点いていた。'
+    },
+    people: {
+      office: '夕刊の一面は、久しぶりに軍の話だった。',
+      scene: '駅前の掲示板の前に、小さな人だかりができていた。貼り出された号外を、誰かが声に出して読む。読み終わっても、しばらく誰も離れなかった。何かが変わったことだけは、全員に伝わっていた。',
+      quiet: '人だかりは、やがて静かに散っていった。'
+    },
+    outside: {
+      office: '各国公館からの照会が、朝までに三件届いた。',
+      scene: 'モスクワの分析官は、日本の動きを記した報告に長い時間をかけた。結論の行は最後まで書けなかった。分かるのは、昨日の物差しがもう使えない、ということだけだった。',
+      quiet: '結論の行は、白紙のまま残った。'
+    }
+  }
+};
+// 解釈できない入力への、GMの口調のままの返し（エラー画面にしない）
+const GM_FALLBACK = [
+  'その指示は、今の台帳では受け方が決まっていない。近い打ち手なら、こちらだ。',
+  '言わんとすることは分かる。だが、その動きは今の世界の側に用意がない。近い所から選んでほしい。',
+  'その一手は、記録の取り方がまだ無い。代わりに、今できるのはこの辺りだ。'
+];
+
 // 照合：文中の算用数字は、状態にある数値と一致するものだけ許す。一致しなければ通らない。
 function validateText(text, S) {
   const allowed = {};
@@ -591,6 +681,8 @@ function narrate(entry, S, lastViewpoints) {
     if (usedVp.indexOf(vp) >= 0) return;
     usedVp.push(vp);
     let text = FRAGMENTS[kind][vp][temp];
+    const vb = FRAGMENTS_B[kind] && FRAGMENTS_B[kind][vp] && FRAGMENTS_B[kind][vp][temp];
+    if (vb && ((entry.month * 31 + vp.length * 7 + (entry.action.type.length)) % 2 === 0)) text = vb;
     let ok = !!text && validateText(text, S);
     if (!ok) text = fallbackLine(entry);
     lines.push({ viewpoint: vp, viewpointLabel: VIEWPOINT_LABEL[vp], temp: temp, text: text, checked: ok });
@@ -605,7 +697,7 @@ function narrate(entry, S, lastViewpoints) {
   return { lines: lines, viewpoints: usedVp, outsideOk: outsideOk, kind: kind };
 }
 
-const TENNI_NARRATIVE = { narrate: narrate, validateText: validateText, FRAGMENTS: FRAGMENTS };
+const TENNI_NARRATIVE = { narrate: narrate, validateText: validateText, FRAGMENTS: FRAGMENTS, GM_FALLBACK: GM_FALLBACK };
 if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
 
 </script>
@@ -617,44 +709,56 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
   var S = null, lastViewpoints = [];
 
   function el(id) { return document.getElementById(id); }
-  function monthsLeft(v, per) { return (v / per).toFixed(1); }
+
+  function peakText() {
+    if (S.factions.kanto.attitude < 30) return '今月の山場：関東軍の態度が危ない。独断の動きが近い。';
+    if (S.maintDecay > 0 && S.techProgress >= 50) return '今月の山場：技術移植が実る寸前。あと一押しで維持率の逓減が止まる。';
+    if (S.res.food <= 25) return '今月の山場：食糧の時計が速い。残りが心許ない。';
+    if (S.factions.usa.stage >= 1) return '今月の山場：米国が抗議の段階に入った。';
+    return '今月の山場：時計との競争。備蓄が減る前に、維持率と関東軍を片付けること。';
+  }
 
   function render() {
     el('monthLabel').textContent = S.month < 3 ? S.months[S.month] : '1935年3月（終了）';
-    var oilM = monthsLeft(S.res.oil, 10), foodNet = 10 - 6 - S.foodInflowBonus;
-    var foodM = foodNet > 0 ? monthsLeft(S.res.food, foodNet) : '—';
-    var cards = [
-      { name: '石油備蓄', val: oilM + ' か月分', note: '臨界（3か月）を切るまで あと ' + Math.max(0, (S.res.oil - 30) / 10).toFixed(1) + ' か月', pct: S.res.oil / 1.2, warn: S.res.oil <= 40 },
-      { name: '食糧備蓄', val: foodM === '—' ? '流入が消費を上回る' : foodM + ' か月分', note: '自給率38%の構造。時計は石油より速い', pct: S.res.food / 0.8, warn: S.res.food <= 25 },
-      { name: '工業力', val: S.res.industry + ' 点', note: '行動の費用はここから出る', pct: S.res.industry, warn: S.res.industry < 20 },
-      { name: '現代装備の維持率', val: S.maint + ' %', note: S.maintDecay > 0 ? ('毎月 ' + S.maintDecay + ' % ずつ下がる（技術移植が進むまで）') : '逓減は止まっている', pct: S.maint, warn: S.maint <= 75 }
+    var cells = [
+      { n: '石油', v: (S.res.oil / 10).toFixed(1) + ' か月', warn: S.res.oil <= 40 },
+      { n: '食糧', v: (S.res.food / 10).toFixed(1) + ' か月', warn: S.res.food <= 25 },
+      { n: '維持率', v: S.maint + ' %', warn: S.maint <= 75 }
     ];
-    el('resGrid').innerHTML = cards.map(function (c) {
-      return '<div class="card"><div class="name">' + c.name + '</div><div class="val">' + c.val + '</div>' +
-        '<div class="bar' + (c.warn ? ' warn' : '') + '"><div style="width:' + Math.max(0, Math.min(100, c.pct)) + '%"></div></div>' +
-        '<div class="note">' + c.note + '</div></div>';
+    el('strip').innerHTML = cells.map(function (c) {
+      return '<div class="cell' + (c.warn ? ' warn' : '') + '"><div class="n">' + c.n + '</div><div class="v">' + c.v + '</div></div>';
     }).join('');
-    el('clockNote').textContent = '勝ち筋は時計との競争：備蓄が尽きる前に、技術移植で維持率の逓減を止め、関東軍との決着を付けること。';
+    el('peakLine').textContent = peakText();
     var f = [
-      { name: '関東軍の態度', val: S.factions.kanto.attitude + ' / 100', note: S.factions.kanto.attitude >= 60 ? '交渉の席に着いている' : (S.factions.kanto.attitude < 30 ? '独断の動きが近い' : '様子見。60で交渉の席に着く'), pct: S.factions.kanto.attitude, warn: S.factions.kanto.attitude < 30 },
-      { name: '米国の警戒度', val: S.factions.usa.alert + ' / 100（' + S.usaStages[S.factions.usa.stage] + '）', note: '段階：様子見 → 抗議（40）→ 軍備決定（70）', pct: S.factions.usa.alert, warn: S.factions.usa.stage >= 1 },
-      { name: '政府の結束', val: S.factions.gov.cohesion + ' / 100', note: '関東軍の要求と国内の調整で上下する', pct: S.factions.gov.cohesion, warn: S.factions.gov.cohesion < 40 },
-      { name: '技術移植の進み', val: S.techProgress + ' %', note: '100で国産化の初成果。維持率の逓減が止まる', pct: S.techProgress, warn: false }
+      ['関東軍の態度', S.factions.kanto.attitude, S.factions.kanto.attitude >= 60 ? '交渉の席に着いている' : (S.factions.kanto.attitude < 30 ? '独断の動きが近い' : '60で交渉の席に着く')],
+      ['米国の警戒度', S.factions.usa.alert, '段階は「' + S.usaStages[S.factions.usa.stage] + '」'],
+      ['政府の結束', S.factions.gov.cohesion, ''],
+      ['技術移植の進み', S.techProgress, '100で維持率の逓減が止まる'],
+      ['工業力', Math.max(0, S.res.industry), '点']
     ];
-    el('factionGrid').innerHTML = f.map(function (c) {
-      return '<div class="card"><div class="name">' + c.name + '</div><div class="val">' + c.val + '</div>' +
-        '<div class="bar' + (c.warn ? ' warn' : '') + '"><div style="width:' + c.pct + '%"></div></div>' +
-        '<div class="note">' + c.note + '</div></div>';
+    el('factionBox').innerHTML = f.map(function (r) {
+      return '<div class="frow"><span>' + r[0] + '</span><span><b>' + r[1] + '</b> <span class="small">' + r[2] + '</span></span></div>' +
+        '<div class="bar' + (r[1] < 30 ? ' warn' : '') + '"><div style="width:' + Math.max(0, Math.min(100, r[1])) + '%"></div></div>';
     }).join('');
-    el('nodeTable').innerHTML = '<tr><th>地域</th><th>支配</th><th>統制度</th><th>駐留</th><th>基盤</th></tr>' + S.nodes.map(function (n) {
-      return '<tr><td>' + n.name + '</td><td>' + n.controller + '</td><td>' + n.control + '</td><td>' + n.garrison + '</td><td>' + n.base + '</td></tr>';
+    el('nodeTable').innerHTML = '<tr><th>地域</th><th>支配</th><th>統制</th><th>駐留</th></tr>' + S.nodes.map(function (n) {
+      return '<tr><td>' + n.name + '</td><td>' + n.controller + '</td><td>' + n.control + '</td><td>' + n.garrison + '</td></tr>';
     }).join('');
     el('achRow').innerHTML = Object.keys(E.ACHIEVEMENTS).map(function (id) {
       var on = S.achievements[id] !== undefined;
-      return '<div class="ach' + (on ? ' on' : '') + '">' + (on ? '■ ' : '□ ') + E.ACHIEVEMENTS[id] + (on ? '（' + S.months[S.achievements[id]] + '）' : '') + '</div>';
+      return '<div class="ach' + (on ? ' on' : '') + '">' + (on ? '■ ' : '□ ') + E.ACHIEVEMENTS[id] + '</div>';
     }).join('');
     el('playSection').style.display = S.month >= 3 ? 'none' : 'block';
-    if (S.month >= 3) showEnd();
+    if (S.month >= 3) showEnd(); else renderCandidates();
+  }
+
+  function renderCandidates() {
+    var cands = E.suggestCandidates(S);
+    el('candBox').innerHTML = cands.map(function (c, i) {
+      return '<button class="cand" data-i="' + i + '"><b>' + c.phrase + '</b><span class="why">' + c.reason + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(el('candBox').querySelectorAll('button.cand'), function (b) {
+      b.addEventListener('click', function () { var c = cands[Number(b.getAttribute('data-i'))]; doTurn({ type: c.type, target: c.target }); });
+    });
   }
 
   function showEnd() {
@@ -662,55 +766,57 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     var ach = Object.keys(S.achievements).length;
     el('endSummary').innerHTML =
       '<p>3か月が過ぎた。実績は ' + ach + ' / 2。維持率 ' + S.maint + ' %、石油 ' + (S.res.oil / 10).toFixed(1) + ' か月分、食糧 ' + (S.res.food / 10).toFixed(1) + ' か月分、関東軍の態度 ' + S.factions.kanto.attitude + '、米国の段階は「' + S.usaStages[S.factions.usa.stage] + '」。</p>' +
-      '<p class="small">状態ハッシュ ' + E.stateHash(S) + '（同じ種と同じ指示なら、誰の端末でも同じ結末になる）。続きの段（4〜6月・行動と実績の追加）は後の段で並べ直し済み。</p>';
+      '<p class="small">状態ハッシュ ' + E.stateHash(S) + '。続きの段（オンラインの本 GM での引き継ぎ、ターンの追加）は設計の後の段に置いてある。</p>';
   }
 
   function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: S, lastViewpoints: lastViewpoints })); el('saveNote').textContent = '自動セーブ済み（' + S.months[Math.min(S.month, 2)] + ' 時点）。'; } catch (e) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: S, lastViewpoints: lastViewpoints })); el('saveNote').textContent = '自動セーブ済み。機内モードでも続きから遊べます。'; } catch (e) {}
   }
 
   function doTurn(action) {
     var r = E.applyTurn(S, action);
-    if (!r.ok) { el('interpResult').textContent = r.reason; return; }
+    if (!r.ok) { gmSay(r.reason); return; }
     var n = N.narrate(r.entry, S, lastViewpoints);
     lastViewpoints = n.viewpoints;
+    el('gmLine').style.display = 'none';
     el('storySection').style.display = 'block';
     el('narrative').innerHTML = n.lines.map(function (l) {
       return '<div class="narr"><div class="vp">' + l.viewpointLabel + '</div>' + l.text + '</div>';
     }).join('');
     el('diffList').innerHTML = r.entry.diffs.map(function (d) {
-      var v = (typeof d.from === 'number' && typeof d.to === 'number') ? (d.from + ' → ' + d.to) : (d.from + ' → ' + d.to);
-      return '<li' + (d.crossed ? ' class="crossed"' : '') + '>' + d.label + '：' + v + (d.crossed ? '（臨界を跨いだ）' : '') + '</li>';
+      return '<li' + (d.crossed ? ' class="crossed"' : '') + '>' + d.label + '：' + d.from + ' → ' + d.to + (d.crossed ? '（臨界を跨いだ）' : '') + '</li>';
     }).join('');
     el('intentNote').textContent = '関東軍の手番：' + r.entry.kantoIntent +
       (r.entry.unlocked.length ? '／実績が解除された：' + r.entry.unlocked.map(function (id) { return E.ACHIEVEMENTS[id]; }).join('、') : '');
     el('interpResult').innerHTML = '';
     el('intentBox').value = '';
+    el('writeBox').style.display = 'none';
     render(); save();
+    window.scrollTo(0, 0);
   }
 
-  function showCandidates(cands, matched, verbLabel) {
-    var box = el('interpResult');
-    if (!cands.length) { box.textContent = '解釈できる行動がありません。'; return; }
-    box.innerHTML = '<div>' + (matched ? '解釈はこれです。確定すると月が進みます。' : '解釈を確定できませんでした。近い行動から選んでください。') + '</div>' +
-      cands.map(function (c, i) {
-        return '<button class="cand" data-i="' + i + '"><b>' + E.ACTIONS[c.type].label + '</b>：' + E.TARGET_LABEL[c.target] + '</button>';
-      }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('button.cand'), function (b) {
-      b.addEventListener('click', function () { doTurn(cands[Number(b.getAttribute('data-i'))]); });
-    });
+  function gmSay(text) {
+    var g = el('gmLine'); g.style.display = 'block'; g.textContent = text;
   }
 
+  el('writeBtn').addEventListener('click', function () {
+    var w = el('writeBox');
+    w.style.display = w.style.display === 'none' ? 'block' : 'none';
+    if (w.style.display === 'block') el('intentBox').focus();
+  });
   el('interpretBtn').addEventListener('click', function () {
     var r = E.interpret(el('intentBox').value);
-    showCandidates(r.candidates.slice(0, 6), r.matched);
+    if (r.matched) { doTurn(r.candidates[0]); return; }
+    gmSay(N.GM_FALLBACK[Math.floor(Math.random() * N.GM_FALLBACK.length)]);
+    var box = el('interpResult');
+    box.innerHTML = r.candidates.slice(0, 6).map(function (c, i) {
+      return '<button class="cand" data-i="' + i + '"><b>' + E.ACTIONS[c.type].label + '</b>：' + E.TARGET_LABEL[c.target] + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button.cand'), function (b) {
+      b.addEventListener('click', function () { doTurn(r.candidates[Number(b.getAttribute('data-i'))]); });
+    });
   });
   el('intentBox').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') el('interpretBtn').click(); });
-  el('listBtn').addEventListener('click', function () {
-    var all = [];
-    Object.keys(E.ACTIONS).forEach(function (k) { E.ACTIONS[k].targets.forEach(function (t) { all.push({ type: k, target: t }); }); });
-    showCandidates(all, false);
-  });
   el('restartBtn').addEventListener('click', function () {
     if (!confirm('最初からやり直しますか。今の記録は消えます。')) return;
     S = E.createGame(20270102, DATA); lastViewpoints = [];
@@ -732,7 +838,10 @@ if (typeof module !== 'undefined') module.exports = TENNI_NARRATIVE;
     rd.readAsText(f);
   });
 
-  // 開始：セーブがあれば続きから
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+
   var loaded = null;
   try { loaded = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
   if (loaded && loaded.S && loaded.S.version === 'tenni-slice/v1') {
